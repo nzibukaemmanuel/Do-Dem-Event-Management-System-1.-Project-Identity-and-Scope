@@ -55,6 +55,24 @@ services:
     depends_on: [backend]
     ports: ["80:80"]
 
+  # Optional scheduled backups:  docker compose --profile backup up -d backup
+  backup:
+    image: postgres:17-alpine
+    profiles: ["backup"]
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      DB_PASSWORD: ${DB_PASSWORD:-dodem}
+      BACKUP_INTERVAL_HOURS: ${BACKUP_INTERVAL_HOURS:-24}
+      BACKUP_KEEP: ${BACKUP_KEEP:-14}
+    volumes:
+      - ./scripts/backup-loop.sh:/backup-loop.sh:ro
+      - backups:/backups
+      - uploads:/uploads:ro
+    entrypoint: ["/bin/sh", "/backup-loop.sh"]
+    restart: unless-stopped
+
 volumes:
   pgdata:
   uploads:
+  backups:
