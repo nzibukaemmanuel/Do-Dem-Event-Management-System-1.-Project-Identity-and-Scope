@@ -63,7 +63,7 @@ import { MoneyPipe } from '../../shared/pipes/money.pipe';
     }
   </dd-modal>`,
   styles: [PAGE_CSS, `.head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.ref{font-size:18px}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:14px}.rf{color:var(--dd-danger);font-size:12px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:14px}.rf{color:var(--dd-danger-text);font-size:12px}
     h4{margin:16px 0 8px}.note{background:#fdf3de;border-radius:10px;padding:10px 14px}.panel{background:#f7f7f9;border-radius:12px;padding:14px;margin-top:16px;display:flex;flex-direction:column;gap:12px}
     .end{justify-content:flex-end}.acts{margin-top:18px}.radio{display:flex;gap:6px;align-items:center;min-height:40px}code{font-size:12px}`],
 })

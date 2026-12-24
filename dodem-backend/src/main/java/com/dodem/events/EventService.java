@@ -154,7 +154,7 @@ public class EventService {
         Event c = new Event();
         c.setOrganizer(src.getOrganizer()); c.setCategory(src.getCategory()); c.setVenue(src.getVenue());
         c.setTitle("Copy of " + src.getTitle()); c.setDescription(src.getDescription()); c.setBannerUrl(src.getBannerUrl());
-        c.setLocation(src.getLocation()); c.setStartAt(src.getStartAt()); c.setEndAt(src.getEndAt());
+        c.setLocation(src.getLocation()); c.setTimezone(src.getTimezone()); c.setStartAt(src.getStartAt()); c.setEndAt(src.getEndAt());
         c.setCapacity(src.getCapacity()); c.setSalesStartAt(src.getSalesStartAt()); c.setSalesEndAt(src.getSalesEndAt());
         c.setCancellationPolicy(src.getCancellationPolicy()); c.setStatus(EventStatus.DRAFT);
         events.save(c);
@@ -250,6 +250,10 @@ public class EventService {
         String loc = r.location();
         if ((loc == null || loc.isBlank()) && e.getVenue() != null) loc = e.getVenue().getName() + ", " + e.getVenue().getCity();
         e.setLocation(loc);
+        if (r.timezone() != null && !r.timezone().isBlank()) {
+            try { e.setTimezone(java.time.ZoneId.of(r.timezone().trim()).getId()); }
+            catch (java.time.DateTimeException ex) { throw ApiException.badRequest("Unknown time zone: " + r.timezone()); }
+        } else if (e.getTimezone() == null) e.setTimezone("UTC");
         e.setStartAt(r.startAt()); e.setEndAt(r.endAt()); e.setCapacity(r.capacity());
         e.setSalesStartAt(r.salesStartAt()); e.setSalesEndAt(r.salesEndAt());
         e.setCancellationPolicy(r.cancellationPolicy());

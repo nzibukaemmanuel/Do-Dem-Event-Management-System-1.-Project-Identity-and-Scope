@@ -36,11 +36,11 @@ import { EmptyStateComponent, LoadingComponent } from '../../shared/components/u
     .f{display:flex;flex-direction:column;gap:8px;background:#fafafa;border-radius:14px;padding:16px;margin-bottom:16px}h4{font-size:14px}.hint{margin:0;color:var(--dd-text-muted);font-size:12.5px}
     .g{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}label{font-weight:600;font-size:13px;display:block;margin-bottom:4px}
     input{width:100%;border:1px solid var(--dd-border);border-radius:10px;padding:10px 12px;font:inherit;min-height:42px;background:#fff}
-    .bad{border-color:var(--dd-danger)!important}.e{color:var(--dd-danger);font-size:12px}.alert{background:#fbe8e8;color:var(--dd-danger);padding:10px 12px;border-radius:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .bad{border-color:var(--dd-danger)!important}.e{color:var(--dd-danger-text);font-size:12px}.alert{background:#fbe8e8;color:var(--dd-danger-text);padding:10px 12px;border-radius:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
     .actions{display:flex;justify-content:flex-end}ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
     li{display:flex;gap:12px;align-items:center;border:1px solid var(--dd-border);border-radius:12px;padding:10px 12px}li div{flex:1;min-width:0}li small{display:block;color:var(--dd-text-muted);overflow-wrap:anywhere}
-    .av{width:40px;height:40px;border-radius:50%;background:var(--dd-primary-soft);color:var(--dd-primary);display:grid;place-items:center;font-weight:700;flex:none}
-    .ib{width:40px;height:40px;border-radius:50%;border:1px solid var(--dd-border);background:#fff;color:var(--dd-danger);display:grid;place-items:center}
+    .av{width:40px;height:40px;border-radius:50%;background:var(--dd-primary-soft);color:var(--dd-primary-text);display:grid;place-items:center;font-weight:700;flex:none}
+    .ib{width:40px;height:40px;border-radius:50%;border:1px solid var(--dd-border);background:#fff;color:var(--dd-danger-text);display:grid;place-items:center}
     @media (max-width:760px){.g{grid-template-columns:1fr}}
   `],
 })

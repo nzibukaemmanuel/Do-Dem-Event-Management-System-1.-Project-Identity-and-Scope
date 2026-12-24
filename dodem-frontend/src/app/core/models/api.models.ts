@@ -26,12 +26,12 @@ export interface EventDto {
   venueId?: number; venueName?: string; location?: string; startAt: string; endAt: string; capacity: number;
   salesStartAt?: string; salesEndAt?: string; cancellationPolicy?: string; status: EventStatus; lifecycle: Lifecycle;
   featured: boolean; organizerId: number; organizerName: string; ticketsSold: number; ticketsAvailable: number;
-  minPrice?: number; salesOpen: boolean; ticketTypes?: TicketType[]; images?: string[];
+  minPrice?: number; salesOpen: boolean; ticketTypes?: TicketType[]; images?: string[]; timezone: string;
 }
 export interface EventRequest {
   title: string; description?: string; categoryId: number; venueId?: number | null; location?: string;
   startAt: string; endAt: string; capacity: number; salesStartAt?: string | null; salesEndAt?: string | null;
-  cancellationPolicy?: string; bannerUrl?: string; featured?: boolean;
+  cancellationPolicy?: string; bannerUrl?: string; featured?: boolean; timezone?: string;
 }
 export interface StaffMember { userId: number; email: string; fullName: string; }
 export interface Activity { id: number; eventId: number; title: string; description?: string; startsAt: string; endsAt?: string; }

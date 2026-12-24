@@ -12,8 +12,8 @@ import { EventDto } from '../../core/models/api.models';
   selector: 'dd-badge',
   template: `<span class="b" [class]="tone()">{{ label() }}</span>`,
   styles: [`.b{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
-    .success{background:#e6f6ee;color:#35a66f}.warning{background:#fdf3de;color:#b9801a}.danger{background:#fbe8e8;color:#e65b5b}
-    .info{background:#fff0e5;color:#f47b32}.muted{background:#eeeef0;color:#6b6b73}.navy{background:#17182d;color:#fff}`],
+    .success{background:#e6f6ee;color:#1d7449}.warning{background:#fdf3de;color:#7d5509}.danger{background:#fbe8e8;color:#b32d2d}
+    .info{background:#fff0e5;color:#a94709}.muted{background:#eeeef0;color:#6b6b73}.navy{background:#17182d;color:#fff}`],
 })
 export class BadgeComponent {
   value = input.required<string | null | undefined>();
@@ -36,7 +36,7 @@ export class BadgeComponent {
   template: `<div class="card"><span class="ic"><dd-icon [name]="icon()" [size]="22"/></span>
     <div><div class="l">{{ label() }}</div><div class="v">{{ value() }}</div></div></div>`,
   styles: [`.card{display:flex;align-items:center;gap:14px;background:#fff;border-radius:16px;padding:18px 20px;box-shadow:var(--dd-shadow)}
-    .ic{width:46px;height:46px;border-radius:50%;background:var(--dd-primary);color:#fff;display:grid;place-items:center}
+    .ic{width:46px;height:46px;border-radius:50%;background:var(--dd-primary-strong);color:#fff;display:grid;place-items:center}
     .l{color:var(--dd-text-muted);font-size:12px}.v{font-size:24px;font-weight:700}`],
 })
 export class StatCardComponent {
@@ -118,7 +118,7 @@ export class ModalComponent { open = input.required<boolean>(); title = input(''
     .bg{position:fixed;inset:0;background:rgba(23,24,45,.45);display:grid;place-items:center;z-index:1500;padding:16px}
     .c{background:#fff;border-radius:16px;padding:24px;max-width:420px;width:100%}p{color:var(--dd-text-muted)}
     .a{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}button{border:0;border-radius:999px;padding:10px 20px;font-weight:600;min-height:40px}
-    .n{background:#eeeef0}.y{background:var(--dd-primary);color:#fff}.y.danger{background:var(--dd-danger)}`],
+    .n{background:#eeeef0}.y{background:var(--dd-primary-strong);color:#fff}.y.danger{background:var(--dd-danger)}`],
 })
 export class OverlaysComponent { toast = inject(ToastService); confirm = inject(ConfirmService); }
 
@@ -131,7 +131,7 @@ export class OverlaysComponent { toast = inject(ToastService); confirm = inject(
       @if (event().lifecycle==='CANCELLED') {<span class="cx">Cancelled</span>}</div>
     <div class="b"><h4>{{ event().title }}</h4>
       <p class="m"><dd-icon name="pin" [size]="14"/>{{ event().location || 'Location to be announced' }}</p>
-      <p class="m"><dd-icon name="calendar" [size]="14"/>{{ event().startAt | date:'MMM d, y · h:mm a' }}</p>
+      <p class="m"><dd-icon name="calendar" [size]="14"/>{{ event().startAt | date:'MMM d, y · h:mm a':event().timezone }}</p>
       @if (showPrice() && event().minPrice != null) {<p class="p">From {{ event().minPrice === 0 ? 'Free' : (event().minPrice! | currency:currency():'symbol':'1.0-2') }}</p>}
     </div></a>`,
   styles: [`.c{display:block;background:#fff;border-radius:16px;overflow:hidden;box-shadow:var(--dd-shadow);transition:transform .15s,box-shadow .15s}
@@ -140,7 +140,7 @@ export class OverlaysComponent { toast = inject(ToastService); confirm = inject(
     .cat{position:absolute;left:10px;top:10px;background:#fff;border-radius:8px;padding:3px 10px;font-size:12px;font-weight:600}
     .cx{position:absolute;right:10px;top:10px;background:var(--dd-danger);color:#fff;border-radius:8px;padding:3px 10px;font-size:12px;font-weight:600}
     .b{padding:14px 16px 16px}h4{font-size:15px;margin-bottom:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-    .m{display:flex;gap:6px;align-items:center;color:var(--dd-text-muted);font-size:12.5px;margin:3px 0}.p{margin-top:8px;font-weight:700;color:var(--dd-primary)}`],
+    .m{display:flex;gap:6px;align-items:center;color:var(--dd-text-muted);font-size:12.5px;margin:3px 0}.p{margin-top:8px;font-weight:700;color:var(--dd-primary-text)}`],
 })
 export class EventCardComponent {
   event = input.required<EventDto>(); link = input.required<string | unknown[]>(); showPrice = input(false); currency = input('USD');

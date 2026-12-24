@@ -66,7 +66,7 @@ interface Scan { code: string; outcome: CheckInOutcome; at: Date; }
   }`,
   styles: [PAGE_CSS, `.sel{margin-bottom:16px}.stats{display:flex;align-items:center;gap:24px;margin-bottom:16px;flex-wrap:wrap}
     .ring{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;flex:none}.ring .in{width:74px;height:74px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:18px}
-    .nums{display:flex;gap:28px;flex-wrap:wrap}.nums div{display:flex;flex-direction:column}.nums strong{font-size:26px}.ok{color:var(--dd-success)}
+    .nums{display:flex;gap:28px;flex-wrap:wrap}.nums div{display:flex;flex-direction:column}.nums strong{font-size:26px}.ok{color:var(--dd-success-text)}
     .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}.manual{display:flex;gap:10px;align-items:flex-end;margin-top:16px}
     .res{border-radius:16px;padding:22px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:180px;justify-content:center}
     .res.ok{background:#e6f6ee;color:#1f7a4f}.res.warn{background:#fdf3de;color:#8a6212}.res.bad{background:#fbe8e8;color:#b83d3d}.res.idle{background:#f4f5f7;color:var(--dd-text-muted)}

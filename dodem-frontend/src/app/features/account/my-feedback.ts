@@ -39,9 +39,9 @@ interface Eligible { eventId: number; title: string; endAt: string; }
   styles: [`h2{font-size:18px;margin:6px 0 12px}h2:not(:first-child){margin-top:26px}.fb{display:grid;gap:10px;margin-bottom:14px}small,.muted{color:var(--dd-text-muted)}
     .stars{display:flex;gap:2px}.stars button{background:none;border:0;font-size:32px;color:#d8d8de;min-width:44px;min-height:44px;line-height:1}.stars button.on{color:#f2b84b}
     textarea{border:1px solid var(--dd-border);border-radius:10px;padding:10px 12px;font:inherit;resize:vertical;width:100%}textarea:focus{outline:2px solid var(--dd-primary)}
-    .fb .dd-btn{justify-self:start}.er{color:var(--dd-danger);font-size:12px}.sr{position:absolute;left:-9999px}
+    .fb .dd-btn{justify-self:start}.er{color:var(--dd-danger-text);font-size:12px}.sr{position:absolute;left:-9999px}
     .item{margin-bottom:12px}.h{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.s{color:#f2b84b;letter-spacing:2px}.s i{color:#ddd;font-style:normal}.item p{margin:8px 0}
-    .resp{background:var(--dd-primary-soft);border-radius:10px;padding:10px 14px;margin-top:10px}.resp p{margin:4px 0 0}.err{color:var(--dd-danger);display:flex;gap:12px;align-items:center;flex-wrap:wrap}`],
+    .resp{background:var(--dd-primary-soft);border-radius:10px;padding:10px 14px;margin-top:10px}.resp p{margin:4px 0 0}.err{color:var(--dd-danger-text);display:flex;gap:12px;align-items:center;flex-wrap:wrap}`],
 })
 export class MyFeedbackComponent {
   private api = inject(ApiService); private toast = inject(ToastService);

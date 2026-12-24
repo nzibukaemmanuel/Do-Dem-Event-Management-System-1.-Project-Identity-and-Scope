@@ -34,7 +34,7 @@ import { EmptyStateComponent, LoadingComponent, SearchInputComponent } from '../
         <span class="st" [class.off]="!u.enabled">{{ u.enabled ? 'Active' : 'Disabled' }}</span></div>}</div>
     }
   </div>`,
-  styles: [PAGE_CSS, `.rs{width:140px;font-weight:600}.st{font-size:12px;font-weight:600;color:var(--dd-success)}.st.off{color:var(--dd-danger)}
+  styles: [PAGE_CSS, `.rs{width:140px;font-weight:600}.st{font-size:12px;font-weight:600;color:var(--dd-success-text)}.st.off{color:var(--dd-danger-text)}
     .sw{width:48px;height:28px;border-radius:999px;border:0;background:#d4d4da;padding:3px;position:relative;transition:background .15s}.sw span{display:block;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}
     .sw.on{background:var(--dd-success)}.sw.on span{transform:translateX(20px)}`],
 })

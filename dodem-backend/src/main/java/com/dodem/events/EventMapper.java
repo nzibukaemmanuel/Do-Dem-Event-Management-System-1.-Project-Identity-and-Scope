@@ -45,6 +45,6 @@ public class EventMapper {
             e.getLocation(), e.getStartAt(), e.getEndAt(), e.getCapacity(), e.getSalesStartAt(), e.getSalesEndAt(),
             e.getCancellationPolicy(), e.getStatus(), e.lifecycle(), e.isFeatured(),
             e.getOrganizer().getId(), e.getOrganizer().getFullName(),
-            sold, Math.max(0, e.getCapacity() - sold), min, e.salesOpen(now), types, images);
+            sold, Math.max(0, e.getCapacity() - sold), min, e.salesOpen(now), types, images, e.getTimezone());
     }
 }

@@ -14,11 +14,11 @@ export const dayKey = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-
     <span class="nav"><button type="button" (click)="shift(-1)" aria-label="Previous month"><dd-icon name="chevronLeft" [size]="16"/></button>
       <button type="button" (click)="shift(1)" aria-label="Next month"><dd-icon name="chevronRight" [size]="16"/></button></span>
   </div>
-  <div class="grid" role="grid" [attr.aria-label]="monthLabel()">
-    @for (w of weekdays; track w) {<span class="wd" role="columnheader">{{ w }}</span>}
+  <div class="grid" role="group" [attr.aria-label]="monthLabel()">
+    @for (w of weekdays; track w) {<span class="wd" aria-hidden="true">{{ w }}</span>}
     @for (c of cells(); track c.key) {
       @if (c.day) {
-        <button type="button" class="d" role="gridcell" [class.today]="c.today" [class.sel]="c.selected" [class.has]="c.has"
+        <button type="button" class="d" [class.today]="c.today" [class.sel]="c.selected" [class.has]="c.has"
           [attr.aria-label]="c.key + (c.has ? ', has events' : '')" [attr.aria-pressed]="c.selected" (click)="pick(c.date!)">{{ c.day }}</button>
       } @else {<span></span>}
     }
@@ -28,7 +28,7 @@ export const dayKey = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-
     .nav{display:flex;gap:4px}.nav button{width:32px;height:32px;border-radius:50%;border:1px solid var(--dd-border);background:#fff;display:grid;place-items:center;color:var(--dd-text)}
     .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}.wd{font-size:11px;color:var(--dd-text-muted);padding:4px 0}
     .d{position:relative;aspect-ratio:1;max-height:40px;min-height:34px;width:100%;border:0;background:none;border-radius:50%;font-size:13px;color:var(--dd-text);padding:0}
-    .d:hover{background:var(--dd-primary-soft)}.d.today{background:var(--dd-primary);color:#fff;font-weight:700}
+    .d:hover{background:var(--dd-primary-soft)}.d.today{background:var(--dd-primary-strong);color:#fff;font-weight:700}
     .d.sel:not(.today){outline:2px solid var(--dd-primary);outline-offset:-2px}
     .d.has::after{content:'';position:absolute;left:50%;bottom:3px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--dd-primary)}
     .d.today.has::after{background:#fff}

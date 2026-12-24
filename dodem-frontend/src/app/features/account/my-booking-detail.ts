@@ -44,11 +44,11 @@ import { TicketCardsComponent } from '../../public/booking-confirmation/ticket-c
     @if (bk.status==='CONFIRMED' && bk.tickets.length) {<section class="tk"><h2 class="noprint">Tickets</h2><dd-ticket-cards [tickets]="bk.tickets"/></section>}
   }`,
   styles: [`.back{display:inline-block;color:var(--dd-text-muted);margin-bottom:12px;min-height:32px}.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.bd{display:flex;gap:6px;align-items:flex-start}
-    h2{font-size:20px;margin-bottom:8px}.m{display:flex;gap:8px;align-items:center;color:var(--dd-text-muted);margin:4px 0}.note{background:#fbe8e8;color:var(--dd-danger);padding:10px 14px;border-radius:10px}
+    h2{font-size:20px;margin-bottom:8px}.m{display:flex;gap:8px;align-items:center;color:var(--dd-text-muted);margin:4px 0}.note{background:#fbe8e8;color:var(--dd-danger-text);padding:10px 14px;border-radius:10px}
     .tw{overflow-x:auto;margin-top:14px}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--dd-border);white-space:nowrap}th{color:var(--dd-text-muted);font-size:12px}
     .tot{margin-left:auto;max-width:280px;margin-top:12px;display:grid;gap:6px}.tot>div{display:flex;justify-content:space-between}.g{font-weight:700;font-size:17px}
     .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.acts .dd-btn{display:inline-flex;gap:8px;align-items:center}.dd-btn.danger{background:var(--dd-danger)}.dd-btn:disabled{opacity:.5}
-    .tk{margin-top:18px}.tk h2{margin-bottom:12px}.err{color:var(--dd-danger);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+    .tk{margin-top:18px}.tk h2{margin-bottom:12px}.err{color:var(--dd-danger-text);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
     @media print{.noprint{display:none!important}}`],
 })
 export class MyBookingDetailComponent {

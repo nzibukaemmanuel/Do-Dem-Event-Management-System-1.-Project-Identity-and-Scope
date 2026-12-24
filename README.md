@@ -39,7 +39,8 @@ Do not enable seeding in production.
 
 ```bash
 cd dodem-backend && ./mvnw test -Dtest='JwtServiceTest,BookingFlowIT,DodemBackendApplicationTests'   # needs Docker (Testcontainers)
-cd dodem-frontend && npx ng build
+cd dodem-frontend && npx ng test --watch=false && npx ng build
+cd e2e && npm ci && BASE_URL=http://localhost npx playwright test   # full stack must be running (incl. axe a11y checks)
 ```
 
 `BookingFlowIT` covers: no overselling under concurrent bookings, server-side price recalculation,
@@ -66,3 +67,21 @@ attendee self-cancel is blocked inside the cutoff window (24h).
 
 `JWT_SECRET`, `DB_URL/DB_USERNAME/DB_PASSWORD`, `REDIS_HOST`, `CORS_ORIGINS`, `CURRENCY`,
 `PAYMENT_PROVIDER`, `PAYMENT_SANDBOX`, `PAYMENT_WEBHOOK_SECRET`, `UPLOAD_DIR`, `SEED_DEMO_DATA`.
+
+## Operations
+
+- **Health / metrics:** `GET /actuator/health` is public (used by the Docker healthcheck). `/actuator/metrics` and
+  `/actuator/prometheus` require an ADMIN bearer token; point Prometheus at the latter with that token.
+- **Structured logs:** set `LOGGING_STRUCTURED_FORMAT_CONSOLE=ecs` (or `logstash`) on the backend for JSON logs ready for aggregation.
+- **Backups:** `scripts/backup.sh` writes a Postgres dump and the uploaded files to `backups/<timestamp>/` (keeps the last 14);
+  `scripts/restore.sh backups/<timestamp>` restores one. Schedule `backup.sh` with cron or your platform's scheduler and copy `backups/` off the host.
+
+## Behaviour notes
+
+- Each event has its own **time zone**; start/end times are entered, shown to attendees and printed on tickets in that zone.
+  Ticket-type sales windows and schedule activities are still entered in the organizer's browser time zone.
+- The platform uses a **single currency** (`CURRENCY`), stored on every booking and payment. Per-event currencies would make
+  revenue totals mix currencies, so they need exchange-rate handling before they can be added.
+- Events with sold tickets cannot be deleted (cancel them instead); the Delete action is hidden for them.
+- The notification badge refreshes every 30 s while the tab is visible.
+- Accessibility: automated WCAG 2.x A/AA checks (axe) run in the browser test suite; accessible colour tokens are `--dd-primary-text`, `--dd-primary-strong`.

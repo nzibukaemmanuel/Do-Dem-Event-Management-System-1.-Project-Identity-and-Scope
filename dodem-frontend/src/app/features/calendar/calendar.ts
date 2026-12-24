@@ -1,4 +1,4 @@
-import { DatePipe, LowerCasePipe } from '@angular/common';
+import { DatePipe, LowerCasePipe, NgTemplateOutlet } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { CalendarItem, EventDto } from '../../core/models/api.models';
@@ -16,7 +16,7 @@ const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), 
 
 @Component({
   selector: 'dd-calendar',
-  imports: [DatePipe, LowerCasePipe, RouterLink, IconComponent, ModalComponent, BadgeComponent, LoadingComponent, ActivitiesComponent],
+  imports: [DatePipe, LowerCasePipe, NgTemplateOutlet, RouterLink, IconComponent, ModalComponent, BadgeComponent, LoadingComponent, ActivitiesComponent],
   template: `
   <section class="dd-card">
     <div class="tb">
@@ -56,36 +56,38 @@ const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), 
               }
             </div></div>
           }
-          @case ('week') {
-            <div class="scroll"><div class="week">
-              @for (d of days(); track d.getTime()) {
-                <div class="col" [class.today]="isToday(d)">
-                  <div class="ch"><span>{{ d | date:'EEE' }}</span><button type="button" class="dn" (click)="create(d)" [attr.aria-label]="'Create event on ' + (d | date:'MMMM d, y')">{{ d.getDate() }}</button></div>
-                  @for (it of forDay(d); track it.kind + it.id) {
-                    <button type="button" [class]="'chip block c-' + it.status" (click)="open(it)">
-                      <span class="t">{{ it.startAt | date:'h:mm a' }}</span><strong>{{ it.title }}</strong></button>
-                  } @empty {<span class="none">No items</span>}
-                </div>
-              }
-            </div></div>
-          }
-          @case ('day') {
-            <div class="dayv">
-              <div class="dh"><h3>{{ cursor() | date:'EEEE, MMMM d' }}</h3><button type="button" class="dd-btn dd-btn--ghost" (click)="create(cursor())">Create event on this day</button></div>
-              @for (it of forDay(cursor()); track it.kind + it.id) {
-                <button type="button" class="row" (click)="open(it)">
-                  <span class="tm">{{ it.startAt | date:'h:mm a' }}<small>{{ it.endAt ? ('to ' + (it.endAt | date:'h:mm a')) : '' }}</small></span>
-                  <span [class]="'bar c-' + it.status"></span>
-                  <span class="inf"><strong>{{ it.title }}</strong><small>{{ it.kind === 'ACTIVITY' ? 'Activity' : it.category }}{{ it.location ? ' · ' + it.location : '' }}</small></span>
-                  <dd-badge [value]="it.kind === 'ACTIVITY' ? 'ACTIVE' : it.status"/>
-                </button>
-              } @empty {<p class="none big">Nothing scheduled for this day.</p>}
-            </div>
-          }
+          @case ('week') { <ng-container *ngTemplateOutlet="grid"/> }
+          @case ('day') { <ng-container *ngTemplateOutlet="grid"/> }
         }
       </div>
     }
   </section>
+
+  <ng-template #grid>
+    <div class="scroll"><div class="tg" [style.--cols]="days().length">
+      <div class="tg-head"><span class="gut"></span>
+        @for (d of days(); track d.getTime()) {
+          <div class="th" [class.today]="isToday(d)"><span>{{ d | date:'EEE' }}</span>
+            <button type="button" class="dn" (click)="create(d)" [attr.aria-label]="'Create event on ' + (d | date:'MMMM d, y')">{{ d.getDate() }}</button></div>
+        }
+      </div>
+      <div class="tg-body" role="grid" [attr.aria-label]="view() + ' schedule'">
+        <div class="hours">@for (h of hours; track h) {<div class="hr"><span>{{ hourLabel(h) }}</span></div>}</div>
+        @for (d of days(); track d.getTime()) {
+          <div class="dcol" [class.today]="isToday(d)" (dblclick)="create(d)">
+            @for (h of hours; track h) {<div class="slot"></div>}
+            @for (p of placed(d); track p.it.kind + p.it.id) {
+              <button type="button" [class]="'ev c-' + p.it.status" (click)="open(p.it)"
+                [style.top.px]="p.top" [style.height.px]="p.height" [style.left.%]="p.left" [style.width.%]="p.width" [title]="p.it.title">
+                <span class="t">{{ p.it.startAt | date:'h:mm a' }}</span><strong>{{ p.it.title }}</strong></button>
+            }
+            @if (isToday(d)) {<i class="now" [style.top.px]="nowTop()"></i>}
+          </div>
+        }
+      </div>
+      @if (!hasItems()) {<p class="none big">Nothing scheduled {{ view() === 'day' ? 'for this day' : 'this week' }}.</p>}
+    </div></div>
+  </ng-template>
 
   <dd-modal [open]="!!sel()" [title]="sel()?.kind === 'ACTIVITY' ? 'Activity' : 'Event'" [width]="680" (closed)="close()">
     @if (sel(); as it) {
@@ -115,31 +117,39 @@ const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), 
     .nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}h2{font-size:18px;margin-left:6px}.rt{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
     .ib{width:40px;height:40px;border-radius:50%;border:1px solid var(--dd-border);background:#fff;display:grid;place-items:center}
     .seg{display:inline-flex;background:#f1f1f5;border-radius:999px;padding:3px}.seg button{border:0;background:none;border-radius:999px;padding:0 16px;min-height:36px;font-weight:600;color:var(--dd-text-muted)}
-    .seg button.on{background:var(--dd-primary);color:#fff}.nb{display:inline-flex;align-items:center;gap:6px}
+    .seg button.on{background:var(--dd-primary-strong);color:#fff}.nb{display:inline-flex;align-items:center;gap:6px}
     .key{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--dd-text-muted);margin-bottom:12px}.key span{display:flex;align-items:center;gap:6px}.key i{width:10px;height:10px;border-radius:3px}
-    .busy{opacity:.55;transition:opacity .15s}.err{color:var(--dd-danger);padding:10px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .busy{opacity:.55;transition:opacity .15s}.err{color:var(--dd-danger-text);padding:10px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
     .scroll{overflow-x:auto}.month{display:grid;grid-template-columns:repeat(7,minmax(104px,1fr));border-left:1px solid var(--dd-border);border-top:1px solid var(--dd-border)}
     .wh{padding:8px;text-align:center;font-size:12px;font-weight:600;color:var(--dd-text-muted);border-right:1px solid var(--dd-border);border-bottom:1px solid var(--dd-border);background:#fafafa}
     .cell{min-height:112px;padding:4px;border-right:1px solid var(--dd-border);border-bottom:1px solid var(--dd-border);display:flex;flex-direction:column;gap:3px;cursor:pointer;min-width:0}
     .cell:hover{background:#fffaf5}.cell.out{background:#fafafa;color:var(--dd-text-muted)}
     .dn{width:28px;height:28px;border-radius:50%;border:0;background:none;font-size:12.5px;font-weight:600;color:inherit;align-self:flex-start;padding:0}
-    .dn:hover{background:var(--dd-primary-soft)}.today .dn{background:var(--dd-primary);color:#fff}
+    .dn:hover{background:var(--dd-primary-soft)}.today .dn{background:var(--dd-primary-strong);color:#fff}
     .chip{border:0;border-radius:6px;padding:3px 6px;font-size:11.5px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;min-height:22px;color:#fff}
-    .chip .t{opacity:.85;font-weight:600}.more{border:0;background:none;color:var(--dd-primary);font-size:11.5px;font-weight:600;text-align:left;min-height:22px}
-    .c-UPCOMING{background:#f47b32}.c-ONGOING{background:#35a66f}.c-COMPLETED{background:#9a9aa6}.c-DRAFT{background:#d9a21b}.c-CANCELLED{background:#e65b5b}
+    .chip .t{font-weight:600}.more{border:0;background:none;color:var(--dd-primary-text);font-size:11.5px;font-weight:600;text-align:left;min-height:22px}
+    .c-UPCOMING{background:#c4520d}.c-ONGOING{background:#1d7449}.c-COMPLETED{background:#6b6b78}.c-DRAFT{background:#8a5d0a}.c-CANCELLED{background:#b32d2d}
     .c-ACTIVITY{background:#fff!important;color:var(--dd-navy)!important;border:1.5px dashed #17182d}.key .c-ACTIVITY{border:1.5px dashed #17182d}
     .week{display:grid;grid-template-columns:repeat(7,minmax(128px,1fr));gap:8px}.col{background:#fafafa;border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px;min-height:240px;min-width:0}
-    .col.today{background:var(--dd-primary-soft)}.ch{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--dd-text-muted);font-weight:600}.today .ch .dn{background:var(--dd-primary);color:#fff}
+    .col.today{background:var(--dd-primary-soft)}.ch{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--dd-text-muted);font-weight:600}.today .ch .dn{background:var(--dd-primary-strong);color:#fff}
     .chip.block{white-space:normal;display:flex;flex-direction:column;gap:1px;padding:6px 8px}.chip.block strong{font-size:12px;overflow-wrap:anywhere}
     .none{color:var(--dd-text-muted);font-size:12px;text-align:center;margin-top:10px}.none.big{font-size:14px;padding:30px 0}
     .dh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.dh h3{font-size:16px}
     .row{display:flex;gap:12px;align-items:center;width:100%;border:1px solid var(--dd-border);background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:8px;text-align:left;min-height:56px}
     .tm{width:84px;font-weight:600;flex:none}.tm small{display:block;color:var(--dd-text-muted);font-weight:400;font-size:11.5px}.bar{width:4px;align-self:stretch;border-radius:4px;flex:none}
     .inf{flex:1;min-width:0}.inf strong{display:block;overflow-wrap:anywhere}.inf small{color:var(--dd-text-muted)}
+    .tg{min-width:calc(56px + var(--cols) * 120px)}.tg-head,.tg-body{display:grid;grid-template-columns:56px repeat(var(--cols),minmax(0,1fr))}
+    .th{display:flex;align-items:center;justify-content:center;gap:6px;padding:6px;font-size:12px;font-weight:600;color:var(--dd-text-muted);border-bottom:1px solid var(--dd-border);position:sticky;top:0;background:#fff}
+    .th.today .dn{background:var(--dd-primary-strong);color:#fff}.tg-body{position:relative;max-height:640px;overflow-y:auto}
+    .hours .hr{height:48px;font-size:11px;color:var(--dd-text-muted);text-align:right;padding-right:8px;transform:translateY(-7px)}
+    .dcol{position:relative;border-left:1px solid var(--dd-border)}.dcol.today{background:#fffaf5}.slot{height:48px;border-top:1px solid var(--dd-border)}
+    .ev{position:absolute;border:0;border-radius:6px;padding:2px 6px;font-size:11.5px;text-align:left;overflow:hidden;color:#fff;display:flex;flex-direction:column;gap:0;box-shadow:0 0 0 1px #fff;min-height:20px}
+    .ev .t{font-weight:600}.ev strong{font-size:12px;overflow:hidden;text-overflow:ellipsis}
+    .now{position:absolute;left:0;right:0;height:2px;background:var(--dd-danger);z-index:2}
     .md h3{font-size:18px;margin-bottom:8px;overflow-wrap:anywhere}.mm{display:flex;gap:8px;align-items:center;color:var(--dd-text-muted);margin:6px 0;flex-wrap:wrap}
-    .cat{background:var(--dd-primary-soft);color:var(--dd-primary);border-radius:6px;padding:1px 8px;font-weight:600;font-size:12px}
-    .ma{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0;align-items:center}.ma a{display:inline-flex;align-items:center}.del{background:#fbe8e8;color:var(--dd-danger)}.hint{font-size:12px;color:var(--dd-text-muted)}
-    hr{border:0;border-top:1px solid var(--dd-border);margin:6px 0 16px}.e{color:var(--dd-danger)}
+    .cat{background:var(--dd-primary-soft);color:var(--dd-primary-text);border-radius:6px;padding:1px 8px;font-weight:600;font-size:12px}
+    .ma{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0;align-items:center}.ma a{display:inline-flex;align-items:center}.del{background:#fbe8e8;color:var(--dd-danger-text)}.hint{font-size:12px;color:var(--dd-text-muted)}
+    hr{border:0;border-top:1px solid var(--dd-border);margin:6px 0 16px}.e{color:var(--dd-danger-text)}
   `],
 })
 export class CalendarComponent implements OnInit {
@@ -185,6 +195,28 @@ export class CalendarComponent implements OnInit {
     }
     return m;
   });
+
+  hours = Array.from({ length: 24 }, (_, i) => i);
+  hourLabel(h: number) { return h === 0 ? '' : new Date(2000, 0, 1, h).toLocaleTimeString([], { hour: 'numeric' }); }
+  hasItems = computed(() => this.days().some(d => this.forDay(d).length > 0));
+  nowTop() { const n = new Date(); return (n.getHours() + n.getMinutes() / 60) * 48; }
+
+  /** Position items of one day on a 48px/hour grid; overlapping items share the width. */
+  placed(d: Date) {
+    const ds = startOfDay(d).getTime(), de = addDays(d, 1).getTime();
+    const list = this.forDay(d).map(it => {
+      const s = Math.max(new Date(it.startAt).getTime(), ds);
+      const e = Math.min(it.endAt ? new Date(it.endAt).getTime() : s + 3600_000, de);
+      return { it, s, e: Math.max(e, s + 30 * 60_000) };
+    }).sort((x, y) => x.s - y.s);
+    const laneEnds: number[] = []; const out = list.map(p => {
+      let lane = laneEnds.findIndex(end => end <= p.s); if (lane < 0) { lane = laneEnds.length; laneEnds.push(0); }
+      laneEnds[lane] = p.e; return { ...p, lane };
+    });
+    const lanes = Math.max(1, laneEnds.length);
+    return out.map(p => ({ it: p.it, top: ((p.s - ds) / 3600_000) * 48, height: Math.max(20, ((p.e - p.s) / 3600_000) * 48 - 2),
+      left: (p.lane / lanes) * 100, width: 100 / lanes }));
+  }
 
   ngOnInit() { this.load(); }
   forDay(d: Date) { return this.byDay().get(dayKey(d)) ?? []; }

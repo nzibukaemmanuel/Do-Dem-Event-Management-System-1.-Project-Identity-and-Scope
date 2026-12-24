@@ -1,6 +1,6 @@
 import { Component, ElementRef, OnDestroy, output, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { BrowserQRCodeReader, IScannerControls } from '@zxing/browser';
+import type { IScannerControls } from '@zxing/browser';
 import { IconComponent } from '../../shared/components/icon';
 import { PAGE_CSS } from '../../shared/components/page-styles';
 
@@ -37,6 +37,8 @@ export class QrScannerComponent implements OnDestroy {
     if (!navigator.mediaDevices?.getUserMedia) { this.message.set('Camera scanning is not supported in this browser (a secure https connection is required). Use manual code entry instead.'); return; }
     this.starting.set(true); this.message.set('');
     try {
+      // the scanning library is only downloaded when the camera is actually started
+      const { BrowserQRCodeReader } = await import('@zxing/browser');
       const reader = new BrowserQRCodeReader();
       this.controls = await reader.decodeFromVideoDevice(device, this.video().nativeElement, result => {
         if (!result) return;

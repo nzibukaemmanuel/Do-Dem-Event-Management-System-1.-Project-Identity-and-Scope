@@ -38,7 +38,7 @@ type Tab = 'overview' | 'tickets' | 'attendees' | 'staff' | 'schedule';
           @if (e.status === 'PUBLISHED' && e.lifecycle === 'UPCOMING') {<button class="dd-btn dd-btn--ghost" (click)="unpublish()" [disabled]="busy()">Unpublish</button>}
           <button class="dd-btn dd-btn--ghost" (click)="duplicate()" [disabled]="busy()">Duplicate</button>
           @if (e.lifecycle !== 'CANCELLED' && e.lifecycle !== 'COMPLETED') {<button class="dd-btn dd-btn--ghost warn" (click)="cancelOpen.set(true)" [disabled]="busy()">Cancel event</button>}
-          <button class="dd-btn dd-btn--ghost warn" (click)="remove()" [disabled]="busy()">Delete</button>
+          @if (e.ticketsSold === 0) {<button class="dd-btn dd-btn--ghost warn" (click)="remove()" [disabled]="busy()">Delete</button>}
         </div>
       </div>
       <div class="stats">
@@ -87,16 +87,16 @@ type Tab = 'overview' | 'tickets' | 'attendees' | 'staff' | 'schedule';
     <dd-cancel-event-modal [open]="cancelOpen()" [eventTitle]="e.title" (closed)="cancelOpen.set(false)" (confirmed)="cancel($event)"/>
   }`,
   styles: [`
-    :host{display:flex;flex-direction:column;gap:16px}.err{display:flex;gap:12px;align-items:center;flex-wrap:wrap;color:var(--dd-danger)}
+    :host{display:flex;flex-direction:column;gap:16px}.err{display:flex;gap:12px;align-items:center;flex-wrap:wrap;color:var(--dd-danger-text)}
     .hero{padding:0;overflow:hidden}.banner{height:200px;background:linear-gradient(135deg,#f47b32,#17182d) center/cover}
     .hd{display:flex;justify-content:space-between;gap:16px;padding:18px 20px 8px;flex-wrap:wrap}.tt{min-width:0;flex:1 1 300px}
     .back{display:inline-flex;align-items:center;gap:4px;color:var(--dd-text-muted);font-size:12.5px;margin-bottom:6px}
     h2{font-size:22px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;overflow-wrap:anywhere}.m{display:flex;gap:6px;align-items:center;color:var(--dd-text-muted);margin:6px 0 0}
-    .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start}.acts a.dd-btn{display:inline-flex;align-items:center}.warn{color:var(--dd-danger);background:#fbe8e8}
+    .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start}.acts a.dd-btn{display:inline-flex;align-items:center}.warn{color:var(--dd-danger-text);background:#fbe8e8}
     .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:12px 20px 20px}.stats>div{background:#fafafa;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
     .stats span{font-size:12px;color:var(--dd-text-muted)}.stats strong{font-size:17px;overflow-wrap:anywhere}.pb{height:6px;background:#e4e4f0;border-radius:99px;overflow:hidden}.pb i{display:block;height:100%;background:var(--dd-primary)}
     .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}.tabs button{border:0;background:#fff;border-radius:999px;padding:0 18px;min-height:40px;font-weight:600;color:var(--dd-text-muted);white-space:nowrap;box-shadow:var(--dd-shadow)}
-    .tabs button.on{background:var(--dd-primary);color:#fff}.panel{min-width:0}
+    .tabs button.on{background:var(--dd-primary-strong);color:#fff}.panel{min-width:0}
     .ov{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px}h3{font-size:15px;margin:0 0 8px}.desc{white-space:pre-line;color:#4a4a52;margin:0 0 16px;overflow-wrap:anywhere}
     dl{margin:0;display:flex;flex-direction:column;gap:10px}dl>div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--dd-border);padding-bottom:8px}dt{color:var(--dd-text-muted)}dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anywhere}
     .link{margin-top:20px;border-top:1px solid var(--dd-border);padding-top:16px}.link label{font-weight:600;display:block;margin-bottom:6px}.link small{color:var(--dd-text-muted);display:block;margin-top:6px}

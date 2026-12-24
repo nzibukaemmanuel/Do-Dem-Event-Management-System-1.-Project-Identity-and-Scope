@@ -59,14 +59,14 @@ import { EmptyStateComponent, EventCardComponent, LoadingComponent, PaginationCo
     .page{max-width:1180px;margin:0 auto;padding:24px 20px}
     .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
     .chip{border:1px solid var(--dd-border);background:#fff;border-radius:999px;padding:8px 16px;min-height:40px;font-weight:500}
-    .chip.on{background:var(--dd-primary);border-color:var(--dd-primary);color:#fff}
+    .chip.on{background:var(--dd-primary-strong);border-color:var(--dd-primary-strong);color:#fff}
     .filters{display:grid;grid-template-columns:repeat(3,1fr) auto;gap:14px;align-items:end;margin-bottom:28px}
     label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--dd-text-muted);font-weight:500}
     label input,label select{border:1px solid var(--dd-border);border-radius:10px;padding:9px 12px;font:inherit;color:var(--dd-text);min-height:40px;background:#fff;min-width:0}
     .btns{display:flex;gap:8px}
     h2{font-size:20px;margin:26px 0 14px}h2 small{color:var(--dd-text-muted);font-weight:400;font-size:14px}
     .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px}
-    .muted{color:var(--dd-text-muted)}.err{color:var(--dd-danger);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+    .muted{color:var(--dd-text-muted)}.err{color:var(--dd-danger-text);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
     @media(max-width:820px){.filters{grid-template-columns:1fr 1fr}.btns{grid-column:1/-1}}
     @media(max-width:520px){.filters{grid-template-columns:1fr}.hero{padding:40px 16px 44px}.search .dd-btn{padding:10px 14px}}`],
 })

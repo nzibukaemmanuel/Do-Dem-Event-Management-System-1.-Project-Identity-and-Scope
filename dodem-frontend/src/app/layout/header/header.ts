@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, ElementRef, HostListener, computed, inject, input, output, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, HostListener, computed, inject, input, output, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Subject, debounceTime, distinctUntilChanged, of, switchMap } from 'rxjs';
 import { AuthService } from '../../core/authentication/auth.service';
@@ -60,9 +60,9 @@ import { IconComponent } from '../../shared/components/icon';
     .search input{border:0;outline:0;background:transparent;flex:1;min-width:0;font:inherit;color:var(--dd-text)}
     .rel{position:relative}
     .round{position:relative;width:42px;height:42px;border-radius:50%;border:0;background:var(--dd-navy);color:#fff;display:grid;place-items:center}
-    .dot{position:absolute;top:-3px;right:-3px;background:var(--dd-primary);color:#fff;border-radius:999px;font-size:10px;font-style:normal;min-width:17px;height:17px;display:grid;place-items:center;padding:0 4px;font-weight:700}
+    .dot{position:absolute;top:-3px;right:-3px;background:var(--dd-primary-strong);color:#fff;border-radius:999px;font-size:10px;font-style:normal;min-width:17px;height:17px;display:grid;place-items:center;padding:0 4px;font-weight:700}
     .user{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;color:var(--dd-text);text-align:left}
-    .av{width:40px;height:40px;border-radius:50%;background:var(--dd-primary-soft);color:var(--dd-primary);display:grid;place-items:center;font-weight:700}
+    .av{width:40px;height:40px;border-radius:50%;background:var(--dd-primary-soft);color:var(--dd-primary-text);display:grid;place-items:center;font-weight:700}
     .who{display:flex;flex-direction:column;line-height:1.2}.who small{color:var(--dd-text-muted);font-size:11px}
     .dd{position:absolute;right:0;top:calc(100% + 10px);background:#fff;border-radius:14px;box-shadow:0 12px 40px rgba(23,24,45,.18);z-index:50;overflow:hidden}
     .drop-results{left:0;right:auto;width:min(360px,90vw);padding:8px 0;max-height:60vh;overflow:auto}
@@ -70,7 +70,7 @@ import { IconComponent } from '../../shared/components/icon';
     .drop-results a{display:flex;flex-direction:column;padding:8px 16px;cursor:pointer}.drop-results a:hover{background:var(--dd-bg)}
     small{color:var(--dd-text-muted);font-size:12px}.none{padding:16px;color:var(--dd-text-muted);text-align:center}
     .drop-notifs{width:min(360px,92vw);max-height:70vh;overflow:auto}.nh{display:flex;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--dd-border)}
-    .nh button{background:none;border:0;color:var(--dd-primary);font-weight:600}
+    .nh button{background:none;border:0;color:var(--dd-primary-text);font-weight:600}
     .n{display:flex;flex-direction:column;gap:2px;padding:12px 16px;border-bottom:1px solid var(--dd-border);cursor:pointer;font-size:13px}.n.unread{background:var(--dd-primary-soft)}
     .drop-user{width:210px;padding:6px}.drop-user a,.drop-user button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:0;background:none;border-radius:8px;text-align:left;font:inherit;color:var(--dd-text)}
     .drop-user a:hover,.drop-user button:hover{background:var(--dd-bg)}
@@ -100,7 +100,12 @@ export class HeaderComponent {
   constructor() {
     this.search$.pipe(debounceTime(250), distinctUntilChanged(),
       switchMap(t => (t.trim().length >= 2 ? this.api.get<SearchResults>('/search', { q: t }) : of(null)))).subscribe({ next: r => this.results.set(r), error: () => this.results.set(null) });
-    if (this.auth.isStaffSide()) this.loadUnread();
+    if (this.auth.isStaffSide()) {
+      this.loadUnread();
+      // near-real-time notification badge: poll while the tab is visible
+      const t = setInterval(() => { if (document.visibilityState === 'visible') { this.loadUnread(); if (this.notifOpen()) this.loadList(); } }, 30_000);
+      inject(DestroyRef).onDestroy(() => clearInterval(t));
+    }
   }
 
   onSearch(v: string) { this.q.set(v); this.showResults.set(true); this.search$.next(v); }
@@ -110,8 +115,9 @@ export class HeaderComponent {
   toggleNotifs(e: Event) {
     e.stopPropagation(); this.userOpen.set(false);
     this.notifOpen.update(v => !v);
-    if (this.notifOpen()) this.api.get<AppNotification[]>('/notifications', { size: 15 }).subscribe(l => this.notifs.set(l));
+    if (this.notifOpen()) this.loadList();
   }
+  loadList() { this.api.get<AppNotification[]>('/notifications', { size: 15 }).subscribe(l => this.notifs.set(l)); }
   toggleMenuDrop(e: Event) { e.stopPropagation(); this.notifOpen.set(false); this.userOpen.update(v => !v); }
   readOne(n: AppNotification) {
     if (n.read) return;

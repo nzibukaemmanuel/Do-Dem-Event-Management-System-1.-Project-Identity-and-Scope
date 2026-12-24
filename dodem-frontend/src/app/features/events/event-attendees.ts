@@ -27,7 +27,7 @@ import { BadgeComponent, EmptyStateComponent, LoadingComponent, PaginationCompon
     }
   }`,
   styles: [`
-    .bar{max-width:360px;margin-bottom:14px}.err{color:var(--dd-danger);padding:20px;text-align:center}.tw{overflow-x:auto}.tw.busy{opacity:.6}
+    .bar{max-width:360px;margin-bottom:14px}.err{color:var(--dd-danger-text);padding:20px;text-align:center}.tw{overflow-x:auto}.tw.busy{opacity:.6}
     table{width:100%;border-collapse:collapse;min-width:560px}th{text-align:left;font-size:12px;color:var(--dd-text-muted);padding:8px 10px;border-bottom:1px solid var(--dd-border)}
     td{padding:10px;border-bottom:1px solid var(--dd-border);vertical-align:middle;overflow-wrap:anywhere}small{display:block;color:var(--dd-text-muted);font-size:12px}.cnt{text-align:center;color:var(--dd-text-muted);margin:0}
     @media (max-width:640px){.tw{overflow:visible}table,thead,tbody,tr,td{display:block;min-width:0;width:100%}thead{display:none}tr{border:1px solid var(--dd-border);border-radius:12px;padding:8px;margin-bottom:10px}

@@ -68,8 +68,8 @@ import { ExpenseModalComponent } from './expense-modal';
   <dd-expense-modal [open]="expenseOpen()" [events]="lookup.events()" (closed)="expenseOpen.set(false)" (saved)="expenseOpen.set(false); reload()"/>`,
   styles: [PAGE_CSS, `.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin-bottom:20px}
     .cv{position:relative;height:280px}.tx-bar{margin-top:8px;align-items:center}.tx-bar h3{margin:0}
-    .ty{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px}.ty.REVENUE{background:#e6f6ee;color:#35a66f}.ty.REFUND{background:#fdf3de;color:#b9801a}.ty.EXPENSE{background:#fbe8e8;color:#e65b5b}
-    .amt.REVENUE{color:#35a66f}.amt.REFUND,.amt.EXPENSE{color:#e65b5b}.amt{font-weight:600}`],
+    .ty{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px}.ty.REVENUE{background:#e6f6ee;color:#1d7449}.ty.REFUND{background:#fdf3de;color:#7d5509}.ty.EXPENSE{background:#fbe8e8;color:#b32d2d}
+    .amt.REVENUE{color:#1d7449}.amt.REFUND,.amt.EXPENSE{color:#b32d2d}.amt{font-weight:600}`],
 })
 export class FinancialsComponent {
   private api = inject(ApiService); private toast = inject(ToastService); private confirm = inject(ConfirmService);

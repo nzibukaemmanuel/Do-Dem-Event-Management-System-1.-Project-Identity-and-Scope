@@ -22,6 +22,30 @@ export function fromLocalInput(v?: string | null): string | null {
   return isNaN(d.getTime()) ? null : d.toISOString();
 }
 
+/** Wall-clock parts of an instant in a given IANA time zone. */
+function zonedParts(ms: number, tz: string) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" })
+    .formatToParts(new Date(ms)).map(x => [x.type, x.value]));
+  return { y: +p["year"], mo: +p["month"], d: +p["day"], h: +p["hour"], mi: +p["minute"], s: +p["second"] };
+}
+/** ISO instant -> datetime-local value showing the wall-clock time in the event time zone. */
+export function toZonedInput(iso: string | null | undefined, tz: string): string {
+  if (!iso) return "";
+  const z = zonedParts(new Date(iso).getTime(), tz);
+  return `${z.y}-${pad(z.mo)}-${pad(z.d)}T${pad(z.h)}:${pad(z.mi)}`;
+}
+/** datetime-local wall-clock value in the event time zone -> ISO UTC instant. */
+export function fromZonedInput(v: string | null | undefined, tz: string): string | null {
+  if (!v) return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(v); if (!m) return null;
+  const wall = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
+  let guess = wall;
+  for (let i = 0; i < 2; i++) { const z = zonedParts(guess, tz); guess += wall - Date.UTC(z.y, z.mo - 1, z.d, z.h, z.mi, z.s) + 0; }
+  return new Date(guess).toISOString();
+}
+export const browserZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+export const allZones = (): string[] => { try { return (Intl as any).supportedValuesOf("timeZone"); } catch { return ["UTC", browserZone()]; } };
+
 export function localDateKey(d: Date): string { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
 
 export const STATUS_FILTERS = ['DRAFT', 'PUBLISHED', 'UPCOMING', 'ONGOING', 'COMPLETED', 'CANCELLED'] as const;

@@ -15,7 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class TicketPdfService {
     private static final Color ORANGE = new Color(0xF4, 0x7B, 0x32), NAVY = new Color(0x17, 0x18, 0x2D), MUTED = new Color(0x85, 0x85, 0x8B);
-    private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("EEE, d MMM yyyy 'at' HH:mm 'UTC'").withZone(ZoneId.of("UTC"));
+    private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("EEE, d MMM yyyy 'at' HH:mm (zzz)");
     private final TicketRepository tickets;
     private final QrService qr;
 
@@ -42,7 +42,7 @@ public class TicketPdfService {
                 Paragraph p = new Paragraph(t.getEvent().getTitle(), title);
                 p.setSpacingBefore(6); p.setSpacingAfter(12);
                 doc.add(p);
-                field(doc, "DATE", FMT.format(t.getEvent().getStartAt()), label, value);
+                field(doc, "DATE", FMT.withZone(ZoneId.of(t.getEvent().getTimezone())).format(t.getEvent().getStartAt()), label, value);
                 field(doc, "LOCATION", t.getEvent().getLocation() == null ? "-" : t.getEvent().getLocation(), label, value);
                 field(doc, "TICKET", t.getTicketType().getName(), label, value);
                 field(doc, "ATTENDEE", t.getAttendeeName(), label, value);

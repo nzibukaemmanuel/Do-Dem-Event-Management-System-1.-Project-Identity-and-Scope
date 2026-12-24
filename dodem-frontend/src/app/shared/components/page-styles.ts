@@ -13,14 +13,14 @@ export const PAGE_CSS = `
 .fld input,.fld select,.fld textarea,.inp{border:1px solid #dcdce2;border-radius:10px;padding:0 12px;min-height:40px;font:inherit;background:#fff;color:var(--dd-text);width:100%;min-width:0}
 .fld textarea{padding:10px 12px;resize:vertical;min-height:90px}
 .fld input:focus,.fld select:focus,.fld textarea:focus,.inp:focus{outline:2px solid var(--dd-primary-soft);border-color:var(--dd-primary)}
-.fld .err{color:var(--dd-danger);font-size:12px;font-weight:500}
+.fld .err{color:var(--dd-danger-text);font-size:12px;font-weight:500}
 .fld input.bad,.fld textarea.bad{border-color:var(--dd-danger)}
-.btn{border:0;border-radius:999px;padding:0 18px;min-height:40px;font-weight:600;background:var(--dd-primary);color:#fff;display:inline-flex;align-items:center;gap:8px;justify-content:center;white-space:nowrap}
+.btn{border:0;border-radius:999px;padding:0 18px;min-height:40px;font-weight:600;background:var(--dd-primary-strong);color:#fff;display:inline-flex;align-items:center;gap:8px;justify-content:center;white-space:nowrap}
 .btn:hover:not(:disabled){filter:brightness(.95)}
 .btn:disabled{opacity:.55;cursor:default}
-.btn.ghost{background:var(--dd-primary-soft);color:var(--dd-primary)}
+.btn.ghost{background:var(--dd-primary-soft);color:var(--dd-primary-text)}
 .btn.navy{background:var(--dd-navy)}
-.btn.danger{background:#fbe8e8;color:var(--dd-danger)}
+.btn.danger{background:#fbe8e8;color:var(--dd-danger-text)}
 .btn.plain{background:#eeeef0;color:var(--dd-text)}
 .icon-btn{border:0;background:transparent;color:var(--dd-text-muted);width:40px;height:40px;border-radius:50%;display:inline-grid;place-items:center}
 .icon-btn:hover{background:#f1f1f4;color:var(--dd-text)}
@@ -32,7 +32,7 @@ table.tbl{width:100%;border-collapse:collapse;min-width:640px}
 .tbl .num{text-align:right;white-space:nowrap}
 .sub{color:var(--dd-text-muted);font-size:12px}
 .muted{color:var(--dd-text-muted)}
-.err-box{background:#fbe8e8;color:var(--dd-danger);border-radius:12px;padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.err-box{background:#fbe8e8;color:var(--dd-danger-text);border-radius:12px;padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .cards-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-bottom:16px}
 .mcards{display:none}

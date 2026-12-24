@@ -28,7 +28,7 @@ import { LogoComponent } from '../logo';
     .top{background:#fff;border-bottom:1px solid var(--dd-border);position:sticky;top:0;z-index:20}
     .wrap{max-width:1180px;margin:0 auto;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px}
     nav{display:flex;align-items:center;gap:20px;font-weight:500;flex-wrap:wrap;justify-content:flex-end}
-    nav a.on{color:var(--dd-primary)}.pill{background:var(--dd-primary);color:#fff;border-radius:999px;padding:9px 18px;font-weight:600}
+    nav a.on{color:var(--dd-primary-text)}.pill{background:var(--dd-primary-strong);color:#fff;border-radius:999px;padding:9px 18px;font-weight:600}
     .link{background:none;border:0;color:var(--dd-text-muted);font-weight:500}
     main{flex:1}footer{background:var(--dd-navy);color:#fff;margin-top:40px}footer .wrap{min-height:80px;color:#c9c9d6;justify-content:flex-start;gap:24px}
     footer dd-logo{color:#fff}@media(max-width:560px){nav{gap:12px;font-size:13px}}`],

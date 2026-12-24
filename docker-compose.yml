@@ -41,6 +41,13 @@ services:
       UPLOAD_DIR: /data/uploads
     volumes: [uploads:/data/uploads]
     expose: ["8090"]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:8090/actuator/health >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+    restart: unless-stopped
 
   frontend:
     build: ./dodem-frontend

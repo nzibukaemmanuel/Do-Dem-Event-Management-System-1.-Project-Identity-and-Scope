@@ -63,7 +63,7 @@ import { EventActions, STATUS_FILTERS } from './event-helpers';
                             @if (e.status === 'PUBLISHED' && e.lifecycle === 'UPCOMING') {<button role="menuitem" (click)="unpublish(e)">Unpublish</button>}
                             <button role="menuitem" (click)="duplicate(e)">Duplicate</button>
                             @if (e.lifecycle !== 'CANCELLED' && e.lifecycle !== 'COMPLETED') {<button role="menuitem" (click)="cancelTarget.set(e); menu.set(null)">Cancel event</button>}
-                            <button role="menuitem" class="danger" (click)="remove(e)">Delete</button>
+                            @if (e.ticketsSold === 0) {<button role="menuitem" class="danger" (click)="remove(e)">Delete</button>}
                           </div>}
                       </div>
                     </div>
@@ -91,10 +91,10 @@ import { EventActions, STATUS_FILTERS } from './event-helpers';
     .th{width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,#f47b32,#17182d) center/cover;flex:none}
     .pr{min-width:130px}.bar2{height:6px;background:#e4e4f0;border-radius:99px;overflow:hidden;margin-bottom:4px}.bar2 i{display:block;height:100%;background:var(--dd-primary);border-radius:99px}
     .acts{display:inline-flex;gap:6px;justify-content:flex-end}.ib{width:40px;height:40px;border-radius:50%;border:1px solid var(--dd-border);background:#fff;display:grid;place-items:center;color:var(--dd-text)}
-    .ib:hover{background:var(--dd-primary-soft);color:var(--dd-primary)}.rel{position:relative}
+    .ib:hover{background:var(--dd-primary-soft);color:var(--dd-primary-text)}.rel{position:relative}
     .menu{position:absolute;right:0;top:44px;background:#fff;border-radius:12px;box-shadow:0 8px 30px rgba(23,24,45,.18);min-width:170px;z-index:20;padding:6px;text-align:left}
     .menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:8px;min-height:40px}.menu button:hover{background:var(--dd-primary-soft)}
-    .menu .danger{color:var(--dd-danger)}.err{padding:24px;text-align:center;color:var(--dd-danger);display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap}
+    .menu .danger{color:var(--dd-danger-text)}.err{padding:24px;text-align:center;color:var(--dd-danger-text);display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap}
     .cnt{text-align:center;color:var(--dd-text-muted);margin:0}
     @media (max-width:760px){.create{margin-left:0;width:100%;justify-content:center}.tw{overflow:visible}table,thead,tbody,tr,td{display:block;min-width:0;width:100%}thead{display:none}
       tr{border:1px solid var(--dd-border);border-radius:14px;padding:10px;margin-bottom:12px}td{border:0;padding:6px 4px;display:flex;justify-content:space-between;gap:12px;align-items:center;text-align:right}

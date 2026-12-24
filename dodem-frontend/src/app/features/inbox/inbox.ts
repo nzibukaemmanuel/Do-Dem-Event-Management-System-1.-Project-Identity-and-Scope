@@ -50,7 +50,7 @@ import { PaymentsPanelComponent } from './payments-panel';
     </div>
   </div>}`,
   styles: [PAGE_CSS, `.tabs{display:flex;gap:8px;margin-bottom:16px}.tabs button{border:0;background:#fff;border-radius:999px;padding:0 20px;min-height:40px;font-weight:600;color:var(--dd-text-muted);box-shadow:var(--dd-shadow)}
-    .tabs button.on{background:var(--dd-primary);color:#fff}.cnt{background:var(--dd-navy);color:#fff;border-radius:999px;padding:1px 8px;font-size:11px;margin-left:6px}
+    .tabs button.on{background:var(--dd-primary-strong);color:#fff}.cnt{background:var(--dd-navy);color:#fff;border-radius:999px;padding:1px 8px;font-size:11px;margin-left:6px}
     .tog{display:flex;align-items:center;gap:8px;min-height:40px;font-weight:500}.tog input{width:18px;height:18px}
     .panes{display:grid;grid-template-columns:minmax(280px,380px) 1fr;gap:16px;align-items:start}
     .item{display:flex;gap:12px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--dd-border);background:#fff;padding:14px 16px;min-height:56px;align-items:center}

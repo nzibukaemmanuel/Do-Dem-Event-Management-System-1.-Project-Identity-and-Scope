@@ -21,7 +21,7 @@ import { BadgeComponent, EmptyStateComponent, LoadingComponent } from '../../sha
         <td>{{ p.amount | money:p.currency }}</td><td>{{ p.refundedAmount > 0 ? (p.refundedAmount | money:p.currency) : '—' }}</td><td><dd-badge [value]="p.status"/></td></tr>}
     </tbody></table></div>}`,
   styles: [`.tw{overflow-x:auto;padding:8px 16px}table{width:100%;border-collapse:collapse;min-width:720px}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--dd-border);white-space:nowrap}
-    th{color:var(--dd-text-muted);font-size:12px;font-weight:600}tr:last-child td{border-bottom:0}.lk{color:var(--dd-primary);font-weight:600}.err{color:var(--dd-danger);display:flex;gap:12px;align-items:center;flex-wrap:wrap}`],
+    th{color:var(--dd-text-muted);font-size:12px;font-weight:600}tr:last-child td{border-bottom:0}.lk{color:var(--dd-primary-text);font-weight:600}.err{color:var(--dd-danger-text);display:flex;gap:12px;align-items:center;flex-wrap:wrap}`],
 })
 export class MyPaymentsComponent {
   private api = inject(ApiService); private toast = inject(ToastService);

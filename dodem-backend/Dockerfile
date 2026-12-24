@@ -8,7 +8,7 @@ RUN ./mvnw -q -DskipTests package
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app
-RUN useradd -r -u 1001 dodem
+RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/* && useradd -r -u 1001 dodem
 COPY --from=build /app/target/*.jar app.jar
 USER dodem
 EXPOSE 8090

@@ -34,7 +34,7 @@ const ITEMS: Item[] = [
     nav{display:flex;flex-direction:column;gap:2px;overflow:auto}
     nav a{position:relative;display:flex;align-items:center;gap:14px;padding:12px 24px;color:var(--dd-text);font-weight:500}
     nav a:hover{background:rgba(244,123,50,.06)}
-    nav a.active{color:var(--dd-primary);font-weight:600}
+    nav a.active{color:var(--dd-primary-text);font-weight:600}
     nav a.active::before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--dd-primary)}`],
 })
 export class SidebarComponent {
