@@ -36,6 +36,7 @@ services:
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost}
       PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-sandbox}
       PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:-}
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-false}
       PAYMENT_SANDBOX: ${PAYMENT_SANDBOX:-true}
       SEED_DEMO_DATA: ${SEED_DEMO_DATA:-false}
       UPLOAD_DIR: /data/uploads

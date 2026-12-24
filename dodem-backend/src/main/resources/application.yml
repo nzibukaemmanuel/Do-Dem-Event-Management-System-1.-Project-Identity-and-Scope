@@ -58,7 +58,10 @@ dodem:
     enabled: ${SEED_DEMO_DATA:false}
 
 springdoc:
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:true}      # off by default in docker-compose
   swagger-ui:
+    enabled: ${SWAGGER_ENABLED:true}
     path: /swagger-ui.html
 
 management:
