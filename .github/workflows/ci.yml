@@ -45,7 +45,7 @@ jobs:
         run: |
           echo "JWT_SECRET=$(openssl rand -hex 32)" > .env
           echo "DB_PASSWORD=dodem" >> .env
-          SEED_DEMO_DATA=true docker compose up -d --build
+          SEED_DEMO_DATA=true docker compose -f docker-compose.yml -f docker-compose.e2e.yml up -d --build
           for i in $(seq 1 60); do curl -fs http://localhost/api/public/events >/dev/null && break; sleep 3; done
       - name: Playwright
         working-directory: e2e

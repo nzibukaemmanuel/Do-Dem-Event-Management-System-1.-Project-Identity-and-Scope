@@ -1,0 +1,12 @@
+# Overrides for automated browser test runs only: sign-in and booking limits are raised because the suite
+# authenticates dozens of times a minute from one IP. Never use this file in production.
+#   docker compose -f docker-compose.yml -f docker-compose.e2e.yml up -d --build
+services:
+  backend:
+    environment:
+      RATE_LIMIT_AUTH: "5000"
+      RATE_LIMIT_BOOKING: "5000"
+  frontend:
+    environment:
+      NGINX_AUTH_RATE: 6000r/m
+      NGINX_AUTH_BURST: "500"
