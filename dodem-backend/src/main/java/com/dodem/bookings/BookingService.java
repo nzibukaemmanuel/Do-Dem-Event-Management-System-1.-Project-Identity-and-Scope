@@ -41,6 +41,8 @@ public class BookingService {
     private final AppProperties props;
     private final AuditService audit;
     private final com.dodem.currency.CurrencyService currencies;
+    /** Flat fee per paid booking, stated in the base currency and converted into the booking currency. */
+    @org.springframework.beans.factory.annotation.Value("${dodem.booking.fixed-fee:0}") private BigDecimal fixedFee = BigDecimal.ZERO;
 
     /**
      * Creates a PENDING booking holding inventory for the reservation window.
@@ -83,7 +85,10 @@ public class BookingService {
         if (!who.isEmpty() && who.size() != totalQty) throw ApiException.badRequest("Provide attendee details for every ticket (" + totalQty + ") or none");
 
         BigDecimal pct = props.booking().serviceFeePercent().add(props.booking().taxPercent());
-        BigDecimal fees = subtotal.multiply(pct).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
+        String currency = currencies.effective(event.getCurrency());
+        BigDecimal rate = currencies.rateToBase(currency);
+        BigDecimal fees = subtotal.multiply(pct).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP)
+            .add(fixedFeeFor(subtotal, rate));
         BigDecimal total = subtotal.add(fees).setScale(2, RoundingMode.HALF_UP);
 
         b.setReference(newReference());
@@ -95,9 +100,8 @@ public class BookingService {
         b.setSubtotal(subtotal.setScale(2, RoundingMode.HALF_UP));
         b.setFees(fees);
         b.setTotalAmount(total);
-        String currency = currencies.effective(event.getCurrency());
         b.setCurrency(currency);
-        b.setExchangeRate(currencies.rateToBase(currency));
+        b.setExchangeRate(rate);
         b.setExpiresAt(now.plus(props.booking().reservationTtl()));
         bookings.save(b);
         for (int i = 0; i < who.size(); i++) attendees.save(new Attendee(b.getId(), i, who.get(i).name().trim(), who.get(i).email()));
@@ -159,5 +163,11 @@ public class BookingService {
             ref = sb.toString();
         } while (bookings.existsByReference(ref));
         return ref;
+    }
+
+    /** Free orders carry no fee. The flat fee is converted at the same rate that is frozen on the booking. */
+    BigDecimal fixedFeeFor(BigDecimal subtotal, BigDecimal rateToBase) {
+        if (subtotal.signum() <= 0 || fixedFee == null || fixedFee.signum() <= 0) return BigDecimal.ZERO;
+        return fixedFee.divide(rateToBase, 2, RoundingMode.HALF_UP);
     }
 }
