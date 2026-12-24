@@ -34,8 +34,10 @@ services:
       REDIS_HOST: redis
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET (min 32 chars) in .env}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost}
-      PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-manual}
+      PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-sandbox}
       PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:-}
+      PAYMENT_SANDBOX: ${PAYMENT_SANDBOX:-true}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-false}
       UPLOAD_DIR: /data/uploads
     volumes: [uploads:/data/uploads]
     expose: ["8090"]

@@ -46,7 +46,7 @@ dodem:
     upload-dir: ${UPLOAD_DIR:./uploads}
   payments:
     # Providers are opt-in; none are assumed to be connected.
-    default-provider: ${PAYMENT_PROVIDER:manual}
+    default-provider: ${PAYMENT_PROVIDER:sandbox}
     webhook-secret: ${PAYMENT_WEBHOOK_SECRET:}
     sandbox-enabled: ${PAYMENT_SANDBOX:true}   # simulated gateway; disable in production
   seed:
