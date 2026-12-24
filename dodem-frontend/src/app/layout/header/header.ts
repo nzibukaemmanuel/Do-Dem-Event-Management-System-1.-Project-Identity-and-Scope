@@ -5,6 +5,7 @@ import { Subject, debounceTime, distinctUntilChanged, of, switchMap } from 'rxjs
 import { AuthService } from '../../core/authentication/auth.service';
 import { AppNotification, SearchResults } from '../../core/models/api.models';
 import { ApiService } from '../../core/services/api.service';
+import { openSse } from '../../core/services/sse-client';
 import { IconComponent } from '../../shared/components/icon';
 
 @Component({
@@ -102,9 +103,14 @@ export class HeaderComponent {
       switchMap(t => (t.trim().length >= 2 ? this.api.get<SearchResults>('/search', { q: t }) : of(null)))).subscribe({ next: r => this.results.set(r), error: () => this.results.set(null) });
     if (this.auth.isStaffSide()) {
       this.loadUnread();
-      // near-real-time notification badge: poll while the tab is visible
-      const t = setInterval(() => { if (document.visibilityState === 'visible') { this.loadUnread(); if (this.notifOpen()) this.loadList(); } }, 30_000);
-      inject(DestroyRef).onDestroy(() => clearInterval(t));
+      // live updates over server-sent events; the slow poll only covers a dropped connection
+      let live = false;
+      const refresh = () => { this.loadUnread(); if (this.notifOpen()) this.loadList(); };
+      const sse = openSse('/api/notifications/stream', () => this.auth.accessToken,
+        (event) => { if (event === 'notification') refresh(); },
+        (connected) => { if (connected && !live) refresh(); live = connected; });
+      const t = setInterval(() => { if (!live && document.visibilityState === 'visible') refresh(); }, 30_000);
+      inject(DestroyRef).onDestroy(() => { clearInterval(t); sse.close(); });
     }
   }
 
