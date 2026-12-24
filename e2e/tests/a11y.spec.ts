@@ -3,7 +3,10 @@ import { test, expect, login, ORGANIZER, ATTENDEE } from './helpers';
 
 const scan = async (page: any, url: string) => {
   await page.goto(url);
-  await page.waitForLoadState('networkidle');
+  // the notification stream keeps one request open, so network-idle is never reached: wait for spinners instead
+  await page.waitForLoadState('load');
+  await expect(page.locator('dd-loading')).toHaveCount(0, { timeout: 15_000 });
+  await page.waitForTimeout(500);
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
   expect(r.violations.map((v: any) => `${v.id}: ${v.nodes[0].target.join(' ')}`), url).toEqual([]);
 };
