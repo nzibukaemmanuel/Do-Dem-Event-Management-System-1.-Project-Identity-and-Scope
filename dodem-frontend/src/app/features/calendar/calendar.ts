@@ -1,4 +1,6 @@
 import { DatePipe, LowerCasePipe, NgTemplateOutlet } from '@angular/common';
+import { ZonedDatePipe } from '../../shared/pipes/zoned-date.pipe';
+import { wallClock } from './calendar-time';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { CalendarItem, EventDto } from '../../core/models/api.models';
@@ -16,7 +18,7 @@ const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), 
 
 @Component({
   selector: 'dd-calendar',
-  imports: [DatePipe, LowerCasePipe, NgTemplateOutlet, RouterLink, IconComponent, ModalComponent, BadgeComponent, LoadingComponent, ActivitiesComponent],
+  imports: [ZonedDatePipe, DatePipe, LowerCasePipe, NgTemplateOutlet, RouterLink, IconComponent, ModalComponent, BadgeComponent, LoadingComponent, ActivitiesComponent],
   template: `
   <section class="dd-card">
     <div class="tb">
@@ -49,7 +51,7 @@ const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), 
                   <button type="button" class="dn" (click)="create(d); $event.stopPropagation()" [attr.aria-label]="'Create event on ' + (d | date:'MMMM d, y')">{{ d.getDate() }}</button>
                   @for (it of forDay(d).slice(0, 3); track it.kind + it.id) {
                     <button type="button" class="chip" [class]="'chip c-' + it.status" (click)="open(it); $event.stopPropagation()" [title]="it.title">
-                      <span class="t">{{ it.startAt | date:'h:mma' | lowercase }}</span> {{ it.title }}</button>
+                      <span class="t">{{ it.startAt | zdate:'h:mm a':it.timezone | lowercase }}</span> {{ it.title }}</button>
                   }
                   @if (forDay(d).length > 3) {<button type="button" class="more" (click)="drill(d); $event.stopPropagation()">+{{ forDay(d).length - 3 }} more</button>}
                 </div>
@@ -79,7 +81,7 @@ const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), 
             @for (p of placed(d); track p.it.kind + p.it.id) {
               <button type="button" [class]="'ev c-' + p.it.status" (click)="open(p.it)"
                 [style.top.px]="p.top" [style.height.px]="p.height" [style.left.%]="p.left" [style.width.%]="p.width" [title]="p.it.title">
-                <span class="t">{{ p.it.startAt | date:'h:mm a' }}</span><strong>{{ p.it.title }}</strong></button>
+                <span class="t">{{ p.it.startAt | zdate:'h:mm a':p.it.timezone }}</span><strong>{{ p.it.title }}</strong></button>
             }
             @if (isToday(d)) {<i class="now" [style.top.px]="nowTop()"></i>}
           </div>
@@ -93,7 +95,7 @@ const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), 
     @if (sel(); as it) {
       <div class="md">
         <h3>{{ it.title }}</h3>
-        <p class="mm"><dd-icon name="clock" [size]="14"/> {{ it.startAt | date:'EEE, MMM d, y · h:mm a' }}{{ it.endAt ? ' - ' + (it.endAt | date:'h:mm a') : '' }}</p>
+        <p class="mm"><dd-icon name="clock" [size]="14"/> {{ it.startAt | zdate:'EEE, MMM d, y · h:mm a':it.timezone }}{{ it.endAt ? ' - ' + (it.endAt | zdate:'h:mm a z':it.timezone) : '' }}</p>
         @if (it.location) {<p class="mm"><dd-icon name="pin" [size]="14"/> {{ it.location }}</p>}
         <p class="mm">@if (it.kind === 'EVENT') {<dd-badge [value]="it.status"/>} @else {<dd-badge value="ACTIVE"/> Part of the event schedule} @if (it.category) {<span class="cat">{{ it.category }}</span>}</p>
 
@@ -185,8 +187,8 @@ export class CalendarComponent implements OnInit {
   byDay = computed(() => {
     const m = new Map<string, CalendarItem[]>();
     for (const it of this.items()) {
-      const s = startOfDay(new Date(it.startAt));
-      const endT = it.endAt ? new Date(it.endAt).getTime() : s.getTime();
+      const s = startOfDay(wallClock(it.startAt, it.timezone));
+      const endT = it.endAt ? wallClock(it.endAt, it.timezone).getTime() : s.getTime();
       for (let d = s, n = 0; (d.getTime() <= endT) && n < 60; d = addDays(d, 1), n++) {
         // an item ending exactly at midnight does not occupy the next day
         if (n > 0 && d.getTime() === endT) break;
@@ -205,8 +207,8 @@ export class CalendarComponent implements OnInit {
   placed(d: Date) {
     const ds = startOfDay(d).getTime(), de = addDays(d, 1).getTime();
     const list = this.forDay(d).map(it => {
-      const s = Math.max(new Date(it.startAt).getTime(), ds);
-      const e = Math.min(it.endAt ? new Date(it.endAt).getTime() : s + 3600_000, de);
+      const s = Math.max(wallClock(it.startAt, it.timezone).getTime(), ds);
+      const e = Math.min(it.endAt ? wallClock(it.endAt, it.timezone).getTime() : s + 3600_000, de);
       return { it, s, e: Math.max(e, s + 30 * 60_000) };
     }).sort((x, y) => x.s - y.s);
     const laneEnds: number[] = []; const out = list.map(p => {
