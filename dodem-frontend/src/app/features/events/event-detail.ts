@@ -77,7 +77,7 @@ type Tab = 'overview' | 'tickets' | 'attendees' | 'staff' | 'schedule';
               <a class="dd-btn dd-btn--ghost" [href]="publicLink()" target="_blank" rel="noopener">Open</a></div>
             @if (e.status !== 'PUBLISHED') {<small>This event is not published yet, so the public page is hidden.</small>}</div>
         }
-        @case ('tickets') {<dd-ticket-types [eventId]="e.id" (changed)="refreshStats()"/>}
+        @case ('tickets') {<dd-ticket-types [eventId]="e.id" [timezone]="e.timezone" (changed)="refreshStats()"/>}
         @case ('attendees') {<dd-event-attendees [eventId]="e.id"/>}
         @case ('staff') {<dd-event-staff [eventId]="e.id"/>}
         @case ('schedule') {<dd-activities [eventId]="e.id" [defaultStart]="e.startAt"/>}

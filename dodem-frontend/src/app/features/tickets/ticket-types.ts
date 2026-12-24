@@ -10,7 +10,7 @@ import { ToastService } from '../../core/services/toast.service';
 import { MoneyPipe } from '../../shared/pipes/money.pipe';
 import { EmptyStateComponent, LoadingComponent, ModalComponent } from '../../shared/components/ui';
 import { IconComponent } from '../../shared/components/icon';
-import { PublicConfig, fromLocalInput, toLocalInput } from '../events/event-helpers';
+import { PublicConfig, fromZonedInput, toZonedInput } from '../events/event-helpers';
 
 function salesRange(g: AbstractControl): ValidationErrors | null {
   const a = g.get('salesStartAt')?.value, b = g.get('salesEndAt')?.value;
@@ -41,7 +41,7 @@ function salesRange(g: AbstractControl): ValidationErrors | null {
             <div><dt>Reserved</dt><dd>{{ t.reserved }}</dd></div><div><dt>Available</dt><dd>{{ t.available }}</dd></div>
             <div><dt>Revenue</dt><dd>{{ t.revenue | money:currency() }}</dd></div>
           </dl>
-          @if (t.salesStartAt || t.salesEndAt) {<p class="d">Sales: {{ t.salesStartAt ? (t.salesStartAt | date:'MMM d, y h:mm a') : 'now' }} to {{ t.salesEndAt ? (t.salesEndAt | date:'MMM d, y h:mm a') : 'event start' }}</p>}
+          @if (t.salesStartAt || t.salesEndAt) {<p class="d">Sales: {{ t.salesStartAt ? (t.salesStartAt | date:'MMM d, y h:mm a':timezone()) : 'now' }} to {{ t.salesEndAt ? (t.salesEndAt | date:'MMM d, y h:mm a z':timezone()) : 'event start' }}</p>}
           <div class="foot">
             <label class="sw"><input type="checkbox" [checked]="t.active" (change)="toggle(t, $any($event.target).checked)" [disabled]="busy()===t.id" /> <span>{{ t.active ? 'Active' : 'Inactive' }}{{ t.active && !t.onSale ? ' (not on sale now)' : '' }}</span></label>
             <span class="btns"><button type="button" class="ib" (click)="openForm(t)" aria-label="Edit ticket type"><dd-icon name="edit" [size]="16"/></button>
@@ -103,6 +103,8 @@ export class TicketTypesComponent implements OnInit {
   currency = this.cfg.currency;
 
   eventId = input.required<number>();
+  /** IANA zone of the event; sales windows are entered and shown in it. */
+  timezone = input('UTC');
   changed = output<void>();
 
   items = signal<TicketType[]>([]);
@@ -136,7 +138,7 @@ export class TicketTypesComponent implements OnInit {
     this.editing.set(t ?? null); this.formError.set(''); this.tried.set(false);
     this.form.reset(t
       ? { name: t.name, description: t.description ?? '', price: t.price, totalQuantity: t.totalQuantity, maxPerBooking: t.maxPerBooking,
-          salesStartAt: toLocalInput(t.salesStartAt), salesEndAt: toLocalInput(t.salesEndAt), active: t.active }
+          salesStartAt: toZonedInput(t.salesStartAt, this.timezone()), salesEndAt: toZonedInput(t.salesEndAt, this.timezone()), active: t.active }
       : { name: '', description: '', price: 0, totalQuantity: 100, maxPerBooking: 10, salesStartAt: '', salesEndAt: '', active: true });
     this.formOpen.set(true);
   }
@@ -147,7 +149,7 @@ export class TicketTypesComponent implements OnInit {
     const v = this.form.getRawValue();
     const body: TicketTypeRequest = {
       name: v.name!.trim(), description: v.description || undefined, price: Number(v.price), totalQuantity: Number(v.totalQuantity),
-      maxPerBooking: Number(v.maxPerBooking), salesStartAt: fromLocalInput(v.salesStartAt), salesEndAt: fromLocalInput(v.salesEndAt), active: !!v.active,
+      maxPerBooking: Number(v.maxPerBooking), salesStartAt: fromZonedInput(v.salesStartAt, this.timezone()), salesEndAt: fromZonedInput(v.salesEndAt, this.timezone()), active: !!v.active,
     };
     const t = this.editing();
     this.saving.set(true);
