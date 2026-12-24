@@ -1,0 +1,10 @@
+# Release overlay: run the images CI built and pushed to GHCR instead of building on the server.
+#   IMAGE_PREFIX=ghcr.io/<owner> TAG=<git sha or version> \
+#   docker compose -f docker-compose.yml -f docker-compose.staging.yml up -d --wait
+services:
+  backend:
+    image: ${IMAGE_PREFIX:?set IMAGE_PREFIX}/dodem-backend:${TAG:?set TAG}
+    pull_policy: always
+  frontend:
+    image: ${IMAGE_PREFIX:?set IMAGE_PREFIX}/dodem-frontend:${TAG:?set TAG}
+    pull_policy: always

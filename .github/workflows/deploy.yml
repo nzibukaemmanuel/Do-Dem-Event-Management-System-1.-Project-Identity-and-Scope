@@ -1,0 +1,107 @@
+name: Release
+# Builds the two images, pushes them to GitHub Container Registry, and (when a server is configured) deploys them.
+#   - push a tag like v1.2.0, or run the workflow by hand and pick an environment
+#   - the deploy job uses a GitHub *environment*; put required reviewers on "production" in the repository settings
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Where to deploy
+        type: choice
+        options: [staging, production]
+        default: staging
+permissions:
+  contents: read
+  packages: write
+concurrency:
+  group: release-${{ github.event.inputs.environment || 'staging' }}
+  cancel-in-progress: false
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+      prefix: ${{ steps.meta.outputs.prefix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: meta
+        run: |
+          echo "prefix=ghcr.io/$(echo "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_OUTPUT"
+          echo "tag=${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: dodem-backend
+          push: true
+          tags: |
+            ${{ steps.meta.outputs.prefix }}/dodem-backend:${{ steps.meta.outputs.tag }}
+            ${{ steps.meta.outputs.prefix }}/dodem-backend:latest
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,scope=backend,mode=max
+      - name: Frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: dodem-frontend
+          push: true
+          tags: |
+            ${{ steps.meta.outputs.prefix }}/dodem-frontend:${{ steps.meta.outputs.tag }}
+            ${{ steps.meta.outputs.prefix }}/dodem-frontend:latest
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,scope=frontend,mode=max
+  deploy:
+    needs: images
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment || 'staging' }}
+    env:
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+      DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Is a server configured?
+        id: target
+        run: |
+          if [ -z "$DEPLOY_HOST" ] || [ -z "$DEPLOY_USER" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No DEPLOY_HOST/DEPLOY_USER secret on this environment: images were pushed, nothing was deployed."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: SSH key
+        if: steps.target.outputs.configured == 'true'
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
+      - name: Copy compose files
+        if: steps.target.outputs.configured == 'true'
+        run: |
+          DIR="${DEPLOY_PATH:-/opt/dodem}"
+          ssh -i ~/.ssh/id_deploy "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p '$DIR'"
+          scp -i ~/.ssh/id_deploy docker-compose.yml docker-compose.staging.yml "$DEPLOY_USER@$DEPLOY_HOST:$DIR/"
+          scp -i ~/.ssh/id_deploy -r monitoring scripts "$DEPLOY_USER@$DEPLOY_HOST:$DIR/"
+      - name: Pull and restart
+        if: steps.target.outputs.configured == 'true'
+        run: |
+          DIR="${DEPLOY_PATH:-/opt/dodem}"
+          ssh -i ~/.ssh/id_deploy "$DEPLOY_USER@$DEPLOY_HOST" "cd '$DIR' && \
+            IMAGE_PREFIX='${{ needs.images.outputs.prefix }}' TAG='${{ needs.images.outputs.tag }}' \
+            docker compose -f docker-compose.yml -f docker-compose.staging.yml pull && \
+            IMAGE_PREFIX='${{ needs.images.outputs.prefix }}' TAG='${{ needs.images.outputs.tag }}' \
+            docker compose -f docker-compose.yml -f docker-compose.staging.yml up -d --wait --remove-orphans"
+      - name: Smoke test
+        if: steps.target.outputs.configured == 'true'
+        run: |
+          for i in $(seq 1 20); do
+            curl -fsS "http://$DEPLOY_HOST/api/public/events" >/dev/null && { echo "deployed and answering"; exit 0; }
+            sleep 6
+          done
+          echo "::error::The new release did not answer after deploying"; exit 1
