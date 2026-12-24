@@ -40,6 +40,7 @@ public class BookingService {
     private final BookingMapper mapper;
     private final AppProperties props;
     private final AuditService audit;
+    private final com.dodem.currency.CurrencyService currencies;
 
     /**
      * Creates a PENDING booking holding inventory for the reservation window.
@@ -94,7 +95,9 @@ public class BookingService {
         b.setSubtotal(subtotal.setScale(2, RoundingMode.HALF_UP));
         b.setFees(fees);
         b.setTotalAmount(total);
-        b.setCurrency(props.booking().currency());
+        String currency = currencies.effective(event.getCurrency());
+        b.setCurrency(currency);
+        b.setExchangeRate(currencies.rateToBase(currency));
         b.setExpiresAt(now.plus(props.booking().reservationTtl()));
         bookings.save(b);
         for (int i = 0; i < who.size(); i++) attendees.save(new Attendee(b.getId(), i, who.get(i).name().trim(), who.get(i).email()));

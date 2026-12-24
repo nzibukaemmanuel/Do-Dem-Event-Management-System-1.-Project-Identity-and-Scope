@@ -25,6 +25,7 @@ public class Booking {
     @Column(nullable = false, precision = 12, scale = 2) private BigDecimal fees = BigDecimal.ZERO;
     @Column(name = "total_amount", nullable = false, precision = 12, scale = 2) private BigDecimal totalAmount;
     @Column(nullable = false) private String currency;
+    @Column(name = "exchange_rate", nullable = false, precision = 18, scale = 8) private java.math.BigDecimal exchangeRate = java.math.BigDecimal.ONE;
     @Enumerated(EnumType.STRING) @Column(nullable = false) private BookingStatus status = BookingStatus.PENDING;
     @Enumerated(EnumType.STRING) @Column(name = "payment_status", nullable = false) private PaymentStatus paymentStatus = PaymentStatus.PENDING;
     @Column(name = "expires_at") private Instant expiresAt;
