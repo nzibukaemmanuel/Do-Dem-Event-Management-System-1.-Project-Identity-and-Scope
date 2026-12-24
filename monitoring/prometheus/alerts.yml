@@ -1,0 +1,69 @@
+groups:
+  - name: dodem-availability
+    rules:
+      - alert: BackendDown
+        expr: up{job="dodem-backend"} == 0
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: "Do-Dem backend is down"
+          description: "Prometheus could not scrape the backend for over a minute."
+      - alert: HighServerErrorRate
+        expr: |
+          sum(rate(http_server_requests_seconds_count{status=~"5.."}[5m]))
+            / clamp_min(sum(rate(http_server_requests_seconds_count[5m])), 0.001) > 0.05
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          summary: "More than 5% of requests are failing with 5xx"
+          description: "Server error ratio over the last 5 minutes: {{ $value | humanizePercentage }}."
+      - alert: SlowRequests
+        expr: histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{uri!~"/actuator.*"}[5m]))) > 1
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "95th percentile latency above 1s"
+          description: "p95 request latency is {{ $value | humanizeDuration }}."
+  - name: dodem-resources
+    rules:
+      - alert: HighHeapUsage
+        expr: sum(jvm_memory_used_bytes{area="heap"}) / sum(jvm_memory_max_bytes{area="heap"}) > 0.85
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "JVM heap above 85%"
+          description: "Heap usage is {{ $value | humanizePercentage }}; consider raising the memory limit."
+      - alert: DatabasePoolSaturated
+        expr: hikaricp_connections_pending > 0
+        for: 2m
+        labels: { severity: warning }
+        annotations:
+          summary: "Requests are waiting for a database connection"
+          description: "{{ $value }} callers are queued on the HikariCP pool."
+  - name: dodem-business-and-security
+    rules:
+      - alert: PaymentWebhookRejected
+        expr: increase(dodem_business_events_total{action="WEBHOOK_REJECTED"}[10m]) > 5
+        labels: { severity: warning }
+        annotations:
+          summary: "Payment webhooks are being rejected"
+          description: "Several webhook calls failed signature verification: a misconfigured secret or someone probing the endpoint."
+      - alert: PaymentAmountMismatch
+        expr: increase(dodem_business_events_total{action="PAYMENT_AMOUNT_MISMATCH"}[1h]) > 0
+        labels: { severity: critical }
+        annotations:
+          summary: "A gateway reported a different amount than the booking total"
+          description: "Investigate the payment immediately; no tickets are issued for mismatched payments."
+      - alert: PaymentFailureSpike
+        expr: increase(dodem_business_events_total{action="PAYMENT_FAILED"}[15m]) > 10
+        labels: { severity: warning }
+        annotations:
+          summary: "Unusual number of failed payments"
+          description: "{{ $value }} payments failed in the last 15 minutes: check the gateway status."
+      - alert: PossibleBruteForce
+        expr: sum(rate(http_server_requests_seconds_count{status="429"}[5m])) > 1
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "Sustained rate limiting on sign-in or booking endpoints"
+          description: "Clients are being throttled at {{ $value | humanize }} req/s: possible credential stuffing or bot traffic."
