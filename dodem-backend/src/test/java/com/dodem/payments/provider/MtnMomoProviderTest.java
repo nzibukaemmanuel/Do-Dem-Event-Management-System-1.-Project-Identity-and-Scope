@@ -9,14 +9,15 @@ import java.math.BigDecimal;
 import org.junit.jupiter.api.Test;
 
 class MtnMomoProviderTest {
-    private MtnMomoProvider provider(MockGateway gw) { return new MtnMomoProvider(gw.url(), "sub-key", "user", "key", "sandbox"); }
+    private MtnMomoProvider provider(MockGateway gw) { return new MtnMomoProvider(gw.url(), "sub-key", "user", "key", "sandbox", "", "", ""); }
+    private MtnMomoProvider withRefunds(MockGateway gw) { return new MtnMomoProvider(gw.url(), "sub-key", "user", "key", "sandbox", "disb-sub", "disb-user", "disb-key"); }
     private MockGateway gateway() throws Exception {
         return new MockGateway().on("POST /collection/token/", 200, "{\"access_token\":\"tok\",\"expires_in\":3600}");
     }
 
     @Test void notConfiguredWithoutCredentials() {
-        assertThat(new MtnMomoProvider("http://x", "", "", "", "sandbox").configured()).isFalse();
-        assertThat(new MtnMomoProvider("http://x", "a", "b", "c", "sandbox").configured()).isTrue();
+        assertThat(new MtnMomoProvider("http://x", "", "", "", "sandbox", "", "", "").configured()).isFalse();
+        assertThat(new MtnMomoProvider("http://x", "a", "b", "c", "sandbox", "", "", "").configured()).isTrue();
     }
 
     @Test void initiateSendsRequestToPayWithAuthAndNormalisedPhone() throws Exception {
@@ -78,9 +79,46 @@ class MtnMomoProviderTest {
         }
     }
 
-    @Test void refundIsHonestlyUnavailable() throws Exception {
+    @Test void refundWithoutDisbursementCredentialsIsHonestlyUnavailable() throws Exception {
         try (var gw = gateway()) {
             assertThatThrownBy(() -> provider(gw).refund("a", BigDecimal.ONE)).isInstanceOf(ApiException.class).hasMessageContaining("portal");
+        }
+    }
+
+    private MockGateway refundGateway(String refundStatusJson) throws Exception {
+        return gateway().on("POST /disbursement/token/", 200, "{\"access_token\":\"dtok\",\"expires_in\":3600}")
+            .on("GET /collection/v1_0/requesttopay/pay-1", 200, "{\"status\":\"SUCCESSFUL\",\"currency\":\"EUR\",\"amount\":\"25.5\"}")
+            .on("POST /disbursement/v2_0/refund", 202, "")
+            .on("GET /disbursement/v1_0/refund/" + java.util.UUID.nameUUIDFromBytes("refund|pay-1|10".getBytes(java.nio.charset.StandardCharsets.UTF_8)), 200, refundStatusJson);
+    }
+
+    @Test void refundUsesDisbursementWithAnIdempotentReferenceAndWaitsForSuccess() throws Exception {
+        try (var gw = refundGateway("{\"status\":\"SUCCESSFUL\"}")) {
+            withRefunds(gw).refund("pay-1", new BigDecimal("10.00"));
+            var call = gw.find("POST", "/disbursement/v2_0/refund");
+            String expectedRef = java.util.UUID.nameUUIDFromBytes("refund|pay-1|10".getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();
+            assertThat(call.headers().get("x-reference-id")).isEqualTo(expectedRef);   // same payment+amount => same reference, so a retry cannot double refund
+            assertThat(call.headers().get("authorization")).isEqualTo("Bearer dtok");
+            assertThat(call.body()).contains("\"referenceIdToRefund\":\"pay-1\"").contains("\"currency\":\"EUR\"").contains("\"amount\":\"10\"");
+        }
+    }
+
+    @Test void aDeclinedRefundIsAnError() throws Exception {
+        try (var gw = refundGateway("{\"status\":\"FAILED\",\"reason\":\"PAYEE_NOT_FOUND\"}")) {
+            assertThatThrownBy(() -> withRefunds(gw).refund("pay-1", BigDecimal.TEN)).isInstanceOf(ApiException.class).hasMessageContaining("PAYEE_NOT_FOUND");
+        }
+    }
+
+    @Test void aRefundStillPendingIsNotReportedAsDone() throws Exception {
+        try (var gw = refundGateway("{\"status\":\"PENDING\"}")) {
+            assertThatThrownBy(() -> withRefunds(gw).refund("pay-1", BigDecimal.TEN)).isInstanceOf(ApiException.class).hasMessageContaining("still pending");
+        }
+    }
+
+    @Test void refundOfAPaymentThatNeverCompletedIsRefused() throws Exception {
+        try (var gw = gateway().on("POST /disbursement/token/", 200, "{\"access_token\":\"dtok\"}")
+            .on("GET /collection/v1_0/requesttopay/pay-2", 200, "{\"status\":\"FAILED\"}")) {
+            assertThatThrownBy(() -> withRefunds(gw).refund("pay-2", BigDecimal.TEN)).isInstanceOf(ApiException.class).hasMessageContaining("no completed payment");
         }
     }
 }

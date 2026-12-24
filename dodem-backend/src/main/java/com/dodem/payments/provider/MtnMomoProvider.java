@@ -20,18 +20,22 @@ import tools.jackson.databind.JsonNode;
  */
 @Component
 class MtnMomoProvider implements PaymentProvider {
-    private final String baseUrl, subscriptionKey, apiUser, apiKey, targetEnv;
+    private final String baseUrl, subscriptionKey, apiUser, apiKey, targetEnv, disbSubscriptionKey, disbApiUser, disbApiKey;
     private final GatewayHttp http = new GatewayHttp("MTN Mobile Money");
-    private volatile String token;
-    private volatile Instant tokenExpiry = Instant.EPOCH;
+    private final Map<String, String> tokens = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<String, Instant> tokenExpiries = new java.util.concurrent.ConcurrentHashMap<>();
 
     MtnMomoProvider(@Value("${dodem.gateways.momo.base-url:https://sandbox.momodeveloper.mtn.com}") String baseUrl,
                     @Value("${dodem.gateways.momo.subscription-key:}") String subscriptionKey,
                     @Value("${dodem.gateways.momo.api-user:}") String apiUser,
                     @Value("${dodem.gateways.momo.api-key:}") String apiKey,
-                    @Value("${dodem.gateways.momo.target-environment:sandbox}") String targetEnv) {
+                    @Value("${dodem.gateways.momo.target-environment:sandbox}") String targetEnv,
+                    @Value("${dodem.gateways.momo.disbursement-subscription-key:}") String disbSubscriptionKey,
+                    @Value("${dodem.gateways.momo.disbursement-api-user:}") String disbApiUser,
+                    @Value("${dodem.gateways.momo.disbursement-api-key:}") String disbApiKey) {
         this.baseUrl = baseUrl.replaceAll("/+$", ""); this.subscriptionKey = subscriptionKey;
         this.apiUser = apiUser; this.apiKey = apiKey; this.targetEnv = targetEnv;
+        this.disbSubscriptionKey = disbSubscriptionKey; this.disbApiUser = disbApiUser; this.disbApiKey = disbApiKey;
     }
 
     @Override public String id() { return "mtn-momo"; }
@@ -64,26 +68,69 @@ class MtnMomoProvider implements PaymentProvider {
         }, amount);
     }
 
-    /** The Collection product has no refund call; refunds need the separate Disbursement product. */
+    private boolean refundsConfigured() { return !disbSubscriptionKey.isBlank() && !disbApiUser.isBlank() && !disbApiKey.isBlank(); }
+
+    /**
+     * Refunds go through the separate Disbursement product (refund of a collection). They are asynchronous at MTN, so the call is
+     * made idempotent: the refund reference is derived from the payment and amount, a retry never creates a second refund, and
+     * the outcome is read back. A refund still pending after a short wait is reported as such and is NOT recorded as done.
+     */
     @Override public void refund(String providerRef, BigDecimal amount) {
-        throw ApiException.unavailable("MTN MoMo refunds are not automated: refund this payment from the MoMo portal, then retry");
+        if (!refundsConfigured())
+            throw ApiException.unavailable("MTN MoMo refunds are not automated here (no Disbursement credentials): refund this payment from the MoMo portal, then retry");
+        var original = http.get(baseUrl + "/collection/v1_0/requesttopay/" + providerRef, auth(headers()));
+        if (!original.ok()) throw http.failure("refund lookup", original);
+        if (!"SUCCESSFUL".equals(original.body().path("status").asString("")))
+            throw ApiException.conflict("MTN MoMo has no completed payment to refund");
+        String currency = original.body().path("currency").asString("");
+        String amountText = amount.stripTrailingZeros().toPlainString();
+        String refundRef = UUID.nameUUIDFromBytes(("refund|" + providerRef + "|" + amountText).getBytes(StandardCharsets.UTF_8)).toString();
+
+        var created = http.postJson(baseUrl + "/disbursement/v2_0/refund", disbAuth(headers("X-Reference-Id", refundRef)),
+            Map.of("amount", amountText, "currency", currency, "externalId", refundRef, "payerMessage", "Do-Dem refund", "payeeNote", "Refund",
+                "referenceIdToRefund", providerRef));
+        if (created.status() != 202 && created.status() != 409) throw http.failure("refund request", created);   // 409: this exact refund was already requested
+
+        for (int i = 0; i < REFUND_POLLS; i++) {
+            var st = http.get(baseUrl + "/disbursement/v1_0/refund/" + refundRef, disbAuth(headers()));
+            if (!st.ok()) throw http.failure("refund status check", st);
+            switch (st.body().path("status").asString("")) {
+                case "SUCCESSFUL" -> { return; }
+                case "FAILED", "REJECTED", "TIMEOUT" -> throw ApiException.conflict("MTN MoMo declined the refund: " + st.body().path("reason").asString("no reason given"));
+                default -> sleep(REFUND_POLL_MS);
+            }
+        }
+        throw ApiException.conflict("The MTN MoMo refund is still pending. It has not been recorded; retry in a few minutes to confirm it");
+    }
+
+    static final int REFUND_POLLS = 5;
+    static final long REFUND_POLL_MS = 1500;
+    private static void sleep(long ms) { try { Thread.sleep(ms); } catch (InterruptedException e) { Thread.currentThread().interrupt(); } }
+
+    private Map<String, String> disbAuth(Map<String, String> extra) {
+        Map<String, String> h = new java.util.LinkedHashMap<>(extra);
+        h.put("Authorization", "Bearer " + accessToken("disbursement", disbApiUser, disbApiKey, disbSubscriptionKey));
+        h.put("X-Target-Environment", targetEnv);
+        h.put("Ocp-Apim-Subscription-Key", disbSubscriptionKey);
+        return h;
     }
 
     private Map<String, String> auth(Map<String, String> extra) {
         Map<String, String> h = new java.util.LinkedHashMap<>(extra);
-        h.put("Authorization", "Bearer " + accessToken());
+        h.put("Authorization", "Bearer " + accessToken("collection", apiUser, apiKey, subscriptionKey));
         h.put("X-Target-Environment", targetEnv);
         h.put("Ocp-Apim-Subscription-Key", subscriptionKey);
         return h;
     }
 
-    private synchronized String accessToken() {
-        if (token != null && Instant.now().isBefore(tokenExpiry)) return token;
-        String basic = Base64.getEncoder().encodeToString((apiUser + ":" + apiKey).getBytes(StandardCharsets.UTF_8));
-        var r = http.postJson(baseUrl + "/collection/token/", headers("Authorization", "Basic " + basic, "Ocp-Apim-Subscription-Key", subscriptionKey), Map.of());
+    private synchronized String accessToken(String product, String user, String key, String subKey) {
+        Instant exp = tokenExpiries.get(product);
+        if (tokens.containsKey(product) && exp != null && Instant.now().isBefore(exp)) return tokens.get(product);
+        String basic = Base64.getEncoder().encodeToString((user + ":" + key).getBytes(StandardCharsets.UTF_8));
+        var r = http.postJson(baseUrl + "/" + product + "/token/", headers("Authorization", "Basic " + basic, "Ocp-Apim-Subscription-Key", subKey), Map.of());
         if (!r.ok() || !r.body().hasNonNull("access_token")) throw http.failure("authentication", r);
-        token = r.body().get("access_token").asString();
-        tokenExpiry = Instant.now().plusSeconds(Math.max(60, r.body().path("expires_in").asLong(3600) - 60));
-        return token;
+        tokens.put(product, r.body().get("access_token").asString());
+        tokenExpiries.put(product, Instant.now().plusSeconds(Math.max(60, r.body().path("expires_in").asLong(3600) - 60)));
+        return tokens.get(product);
     }
 }
