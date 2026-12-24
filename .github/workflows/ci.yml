@@ -16,7 +16,7 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: maven
-      - name: Whole backend suite: unit tests and Testcontainers integration tests
+      - name: "Whole backend suite (unit tests and Testcontainers integration tests)"
         run: ./mvnw -B test -Dtest='*Test,*Tests,*IT'
   frontend:
     runs-on: ubuntu-latest
