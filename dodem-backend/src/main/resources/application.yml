@@ -1,0 +1,58 @@
+spring:
+  application:
+    name: dodem-backend
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/dodem}
+    username: ${DB_USERNAME:dodem}
+    password: ${DB_PASSWORD:dodem}
+  jpa:
+    hibernate:
+      ddl-auto: validate        # schema is owned by Flyway
+    open-in-view: false
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 10MB
+
+server:
+  port: 8080
+  error:
+    include-message: always
+    include-stacktrace: never
+
+dodem:
+  security:
+    # MUST be overridden in every non-dev environment (min 32 bytes).
+    jwt-secret: ${JWT_SECRET:dev-only-secret-change-me-dev-only-secret-change-me}
+    access-token-ttl: 15m
+    refresh-token-ttl: 7d
+    allowed-origins: ${CORS_ORIGINS:http://localhost:4200}
+  booking:
+    reservation-ttl: 15m
+    service-fee-percent: 0
+    tax-percent: 0
+  storage:
+    upload-dir: ${UPLOAD_DIR:./uploads}
+  payments:
+    # Providers are opt-in; none are assumed to be connected.
+    default-provider: ${PAYMENT_PROVIDER:manual}
+    webhook-secret: ${PAYMENT_WEBHOOK_SECRET:}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

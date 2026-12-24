@@ -1,0 +1,60 @@
+// Do-Dem design tokens (from the reference dashboard spec)
+:root {
+  --dd-primary: #f47b32;
+  --dd-navy: #17182d;
+  --dd-bg: #f4f5f7;
+  --dd-sidebar: #fffcf8;
+  --dd-card: #ffffff;
+  --dd-text: #25252a;
+  --dd-text-muted: #85858b;
+  --dd-border: #eeeeee;
+  --dd-primary-soft: #fff0e5;
+  --dd-success: #35a66f;
+  --dd-warning: #f2b84b;
+  --dd-danger: #e65b5b;
+  --dd-radius: 16px;
+  --dd-radius-sm: 10px;
+  --dd-shadow: 0 2px 12px rgba(23, 24, 45, 0.05);
+  --dd-sidebar-width: 240px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  overflow-x: hidden;
+  background: var(--dd-bg);
+  color: var(--dd-text);
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+h1, h2, h3, h4 { margin: 0; font-weight: 600; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; cursor: pointer; }
+
+.dd-card {
+  background: var(--dd-card);
+  border-radius: var(--dd-radius);
+  box-shadow: var(--dd-shadow);
+  padding: 20px;
+}
+
+.dd-btn {
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-weight: 600;
+  background: var(--dd-primary);
+  color: #fff;
+  min-height: 40px; // touch-friendly
+  &:hover { filter: brightness(0.95); }
+  &--ghost { background: var(--dd-primary-soft); color: var(--dd-primary); }
+}

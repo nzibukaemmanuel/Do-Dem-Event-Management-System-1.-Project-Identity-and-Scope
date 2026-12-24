@@ -1,0 +1,7 @@
+﻿# secrets & local state
+.env
+uploads/
+*.log
+.idea/
+.vscode/
+
