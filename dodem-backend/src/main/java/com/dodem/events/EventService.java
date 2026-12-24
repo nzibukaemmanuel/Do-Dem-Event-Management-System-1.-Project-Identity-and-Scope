@@ -43,6 +43,7 @@ public class EventService {
     private final EventMapper mapper;
     private final BookingCancellationService cancellation;
     private final AuditService audit;
+    private final com.dodem.currency.CurrencyService currencies;
 
     // ---------- access ----------
     public Event requireOwned(Long id, AuthUser u) {
@@ -154,7 +155,7 @@ public class EventService {
         Event c = new Event();
         c.setOrganizer(src.getOrganizer()); c.setCategory(src.getCategory()); c.setVenue(src.getVenue());
         c.setTitle("Copy of " + src.getTitle()); c.setDescription(src.getDescription()); c.setBannerUrl(src.getBannerUrl());
-        c.setLocation(src.getLocation()); c.setTimezone(src.getTimezone()); c.setStartAt(src.getStartAt()); c.setEndAt(src.getEndAt());
+        c.setLocation(src.getLocation()); c.setTimezone(src.getTimezone()); c.setCurrency(src.getCurrency()); c.setStartAt(src.getStartAt()); c.setEndAt(src.getEndAt());
         c.setCapacity(src.getCapacity()); c.setSalesStartAt(src.getSalesStartAt()); c.setSalesEndAt(src.getSalesEndAt());
         c.setCancellationPolicy(src.getCancellationPolicy()); c.setStatus(EventStatus.DRAFT);
         events.save(c);
@@ -254,6 +255,14 @@ public class EventService {
             try { e.setTimezone(java.time.ZoneId.of(r.timezone().trim()).getId()); }
             catch (java.time.DateTimeException ex) { throw ApiException.badRequest("Unknown time zone: " + r.timezone()); }
         } else if (e.getTimezone() == null) e.setTimezone("UTC");
+        String cur = com.dodem.currency.CurrencyService.normalize(r.currency());
+        if (cur != null && cur.equals(currencies.base())) cur = null;
+        if (cur != null) currencies.rateToBase(cur);   // refuses a currency the admin has not priced
+        if (r.currency() != null || e.getId() == null) {
+            if (e.getId() != null && !java.util.Objects.equals(cur, e.getCurrency()) && bookings.existsByEventId(e.getId()))
+                throw ApiException.conflict("The currency cannot change once the event has bookings");
+            e.setCurrency(cur);
+        }
         e.setStartAt(r.startAt()); e.setEndAt(r.endAt()); e.setCapacity(r.capacity());
         e.setSalesStartAt(r.salesStartAt()); e.setSalesEndAt(r.salesEndAt());
         e.setCancellationPolicy(r.cancellationPolicy());

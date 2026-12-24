@@ -18,6 +18,7 @@ public class EventMapper {
     private final TicketTypeRepository ticketTypes;
     private final InventoryService inventory;
     private final GalleryImageRepository gallery;
+    private final com.dodem.currency.CurrencyService currencies;
 
     public List<EventDto> list(List<Event> events) {
         if (events.isEmpty()) return List.of();
@@ -45,6 +46,6 @@ public class EventMapper {
             e.getLocation(), e.getStartAt(), e.getEndAt(), e.getCapacity(), e.getSalesStartAt(), e.getSalesEndAt(),
             e.getCancellationPolicy(), e.getStatus(), e.lifecycle(), e.isFeatured(),
             e.getOrganizer().getId(), e.getOrganizer().getFullName(),
-            sold, Math.max(0, e.getCapacity() - sold), min, e.salesOpen(now), types, images, e.getTimezone());
+            sold, Math.max(0, e.getCapacity() - sold), min, e.salesOpen(now), types, images, e.getTimezone(), currencies.effective(e.getCurrency()));
     }
 }

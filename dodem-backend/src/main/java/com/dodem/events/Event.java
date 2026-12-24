@@ -21,6 +21,7 @@ public class Event {
     @Column(name = "banner_url") private String bannerUrl;
     private String location;
     @Column(nullable = false, length = 64) private String timezone = "UTC";
+    @Column(length = 3) private String currency;   // null = platform base currency
     @Column(name = "start_at", nullable = false) private Instant startAt;
     @Column(name = "end_at", nullable = false) private Instant endAt;
     @Column(nullable = false) private int capacity;

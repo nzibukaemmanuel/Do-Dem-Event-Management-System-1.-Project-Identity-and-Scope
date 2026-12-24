@@ -18,7 +18,7 @@ public final class EventDtos {
                                Instant salesStartAt, Instant salesEndAt,
                                @Size(max = 5000) String cancellationPolicy,
                                @Size(max = 500) String bannerUrl, Boolean featured,
-                               @Size(max = 64) String timezone) {}
+                               @Size(max = 64) String timezone, @Size(max = 3) String currency) {}
 
     public record EventDto(Long id, String title, String description, String bannerUrl,
                            Long categoryId, String categoryName, Long venueId, String venueName, String location,
@@ -26,7 +26,7 @@ public final class EventDtos {
                            String cancellationPolicy, EventStatus status, String lifecycle, boolean featured,
                            Long organizerId, String organizerName,
                            long ticketsSold, long ticketsAvailable, BigDecimal minPrice, boolean salesOpen,
-                           List<TicketTypeDto> ticketTypes, List<String> images, String timezone) {}
+                           List<TicketTypeDto> ticketTypes, List<String> images, String timezone, String currency) {}
 
     public record StaffRequest(@NotBlank @Email String email, @Size(max = 150) String fullName,
                                @Size(min = 8, max = 72) String password) {}
