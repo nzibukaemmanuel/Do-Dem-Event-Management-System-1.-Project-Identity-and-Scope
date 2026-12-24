@@ -156,6 +156,7 @@ public class DemoDataSeeder implements ApplicationRunner {
         e.setOrganizer(org); e.setCategory(c); e.setVenue(venue); e.setTitle(title); e.setDescription(desc);
         e.setBannerUrl("https://images.unsplash.com/" + photo + "?auto=format&fit=crop&w=1200&q=70");
         e.setLocation(venue.getName() + ", " + venue.getCity());
+        e.setTimezone(zoneFor(venue.getCity()));
         Instant start = Instant.now().plus(Duration.ofDays(startInDays)).truncatedTo(java.time.temporal.ChronoUnit.HOURS).plus(Duration.ofHours(18 - 12));
         e.setStartAt(start); e.setEndAt(start.plus(Duration.ofHours(durHours))); e.setCapacity(capacity); e.setFeatured(featured);
         e.setCancellationPolicy("Free cancellation up to 24 hours before the event starts. Refunds go back to the original payment method.");
@@ -165,6 +166,15 @@ public class DemoDataSeeder implements ApplicationRunner {
         tt(e, "VIP", "Priority entry and lounge access", vipPrice * 2, (int) (capacity * 0.25), 6);
         tt(e, "Early Bird", "Limited discounted tickets", Math.max(5, basePrice - 8), (int) (capacity * 0.1), 4);
         return e;
+    }
+
+    private static String zoneFor(String city) {
+        return switch (city) {
+            case "Los Angeles", "San Francisco" -> "America/Los_Angeles";
+            case "Toronto" -> "America/Toronto";
+            case "Accra" -> "Africa/Accra";
+            default -> "UTC";
+        };
     }
 
     private void tt(Event e, String name, String desc, int price, int qty, int max) {
