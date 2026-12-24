@@ -1,4 +1,5 @@
 import { DatePipe } from '@angular/common';
+import { ZonedDatePipe } from '../../shared/pipes/zoned-date.pipe';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ChartConfiguration } from 'chart.js';
@@ -31,7 +32,7 @@ const pct = (n: number, total: number) => total ? Math.round((n / total) * 100) 
 
 @Component({
   selector: 'dd-dashboard',
-  imports: [RouterLink, DatePipe, MoneyPipe, BaseChartDirective, StatCardComponent, EmptyStateComponent, LoadingComponent, SearchInputComponent,
+  imports: [ZonedDatePipe, RouterLink, DatePipe, MoneyPipe, BaseChartDirective, StatCardComponent, EmptyStateComponent, LoadingComponent, SearchInputComponent,
     EventCardComponent, CalendarWidgetComponent, IconComponent],
   providers: [provideCharts(withDefaultRegisterables())],
   template: `
@@ -133,7 +134,7 @@ const pct = (n: number, total: number) => total ? Math.round((n / total) * 100) 
           <h4 class="ut">{{ u.title }}</h4>
           <p class="um"><dd-icon name="pin" [size]="14"/>{{ u.location || u.venueName || 'Location to be announced' }}</p>
           @if (u.description) {<p class="ud">{{ u.description }}</p>}
-          <p class="um dt"><dd-icon name="calendar" [size]="14"/>{{ u.startAt | date:'EEE, MMM d' }} · {{ u.startAt | date:'h:mm a' }} - {{ u.endAt | date:'h:mm a' }}</p>
+          <p class="um dt"><dd-icon name="calendar" [size]="14"/>{{ u.startAt | zdate:'EEE, MMM d':u.timezone }} · {{ u.startAt | zdate:'h:mm a':u.timezone }} - {{ u.endAt | zdate:'h:mm a':u.timezone }}</p>
           <a class="dd-btn vd" [routerLink]="['/app/events', u.id]">View Details</a>
         } @else {<dd-empty icon="calendar" title="No upcoming event" text="Published events you create will show up here."><a class="dd-btn dd-btn--ghost" routerLink="/app/events/new">Create event</a></dd-empty>}
       </section>

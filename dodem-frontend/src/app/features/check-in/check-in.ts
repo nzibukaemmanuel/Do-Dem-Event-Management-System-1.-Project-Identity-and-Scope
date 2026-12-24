@@ -1,4 +1,5 @@
 import { DatePipe } from '@angular/common';
+import { ZonedDatePipe } from '../../shared/pipes/zoned-date.pipe';
 import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CheckInOutcome, CheckInStats, DoorEvent } from '../../core/models/api.models';
@@ -16,13 +17,13 @@ interface Scan { code: string; outcome: CheckInOutcome; at: Date; }
 
 @Component({
   selector: 'dd-check-in',
-  imports: [DatePipe, FormsModule, IconComponent, EmptyStateComponent, LoadingComponent, QrScannerComponent, AttendeeListComponent],
+  imports: [ZonedDatePipe, DatePipe, FormsModule, IconComponent, EmptyStateComponent, LoadingComponent, QrScannerComponent, AttendeeListComponent],
   template: `
   <div class="card sel">
     <div class="fld"><label for="ev">Event</label>
       <select id="ev" [ngModel]="eventId()" (ngModelChange)="select($event)" [disabled]="loadingEvents()">
         <option [ngValue]="null">{{ loadingEvents() ? 'Loading events…' : 'Select an event to start' }}</option>
-        @for (e of events(); track e.id) {<option [ngValue]="e.id">{{ e.title }} · {{ e.startAt | date:'MMM d, h:mm a' }}</option>}</select></div>
+        @for (e of events(); track e.id) {<option [ngValue]="e.id">{{ e.title }} · {{ e.startAt | zdate:'MMM d, h:mm a z':e.timezone }}</option>}</select></div>
     @if (eventsError()) {<div class="err-box" style="margin:12px 0 0">{{ eventsError() }}<button class="btn plain" (click)="loadEvents()">Retry</button></div>}
   </div>
 

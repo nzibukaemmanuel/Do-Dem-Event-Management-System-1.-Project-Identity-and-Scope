@@ -1,4 +1,5 @@
 import { DatePipe } from '@angular/common';
+import { ZonedDatePipe } from '../../shared/pipes/zoned-date.pipe';
 import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { EventDto, TicketType } from '../../core/models/api.models';
@@ -19,7 +20,7 @@ type Tab = 'overview' | 'tickets' | 'attendees' | 'staff' | 'schedule';
 
 @Component({
   selector: 'dd-event-detail',
-  imports: [RouterLink, DatePipe, MoneyPipe, BadgeComponent, LoadingComponent, IconComponent, TicketTypesComponent, ActivitiesComponent,
+  imports: [ZonedDatePipe, RouterLink, DatePipe, MoneyPipe, BadgeComponent, LoadingComponent, IconComponent, TicketTypesComponent, ActivitiesComponent,
     EventAttendeesComponent, EventStaffComponent, CancelEventModalComponent],
   template: `
   @if (loading()) {<dd-loading/>}
@@ -30,7 +31,7 @@ type Tab = 'overview' | 'tickets' | 'attendees' | 'staff' | 'schedule';
       <div class="hd">
         <div class="tt"><a class="back" routerLink="/app/events"><dd-icon name="chevronLeft" [size]="14"/> All events</a>
           <h2>{{ e.title }} <dd-badge [value]="e.lifecycle"/></h2>
-          <p class="m"><dd-icon name="calendar" [size]="14"/> {{ e.startAt | date:'EEE, MMM d, y · h:mm a' }} - {{ e.endAt | date:'h:mm a' }}</p>
+          <p class="m"><dd-icon name="calendar" [size]="14"/> {{ e.startAt | zdate:'EEE, MMM d, y · h:mm a':e.timezone }} - {{ e.endAt | zdate:'h:mm a':e.timezone }}</p>
           @if (e.location) {<p class="m"><dd-icon name="pin" [size]="14"/> {{ e.location }}</p>}</div>
         <div class="acts">
           <a class="dd-btn dd-btn--ghost" [routerLink]="['/app/events', e.id, 'edit']">Edit</a>
@@ -64,8 +65,8 @@ type Tab = 'overview' | 'tickets' | 'attendees' | 'staff' | 'schedule';
               <div><dt>Status</dt><dd><dd-badge [value]="e.status"/></dd></div>
               <div><dt>Venue</dt><dd>{{ e.venueName || 'Not set' }}</dd></div>
               <div><dt>Location</dt><dd>{{ e.location || 'Not set' }}</dd></div>
-              <div><dt>Starts</dt><dd>{{ e.startAt | date:'MMM d, y · h:mm a' }}</dd></div>
-              <div><dt>Ends</dt><dd>{{ e.endAt | date:'MMM d, y · h:mm a' }}</dd></div>
+              <div><dt>Starts</dt><dd>{{ e.startAt | zdate:'MMM d, y · h:mm a':e.timezone }}</dd></div>
+              <div><dt>Ends</dt><dd>{{ e.endAt | zdate:'MMM d, y · h:mm a':e.timezone }}</dd></div>
               <div><dt>Ticket sales</dt><dd>{{ e.salesStartAt ? (e.salesStartAt | date:'MMM d, y h:mm a') : 'Immediately' }} to {{ e.salesEndAt ? (e.salesEndAt | date:'MMM d, y h:mm a') : 'event start' }}</dd></div>
               <div><dt>Featured</dt><dd>{{ e.featured ? 'Yes' : 'No' }}</dd></div>
               <div><dt>Organizer</dt><dd>{{ e.organizerName }}</dd></div>

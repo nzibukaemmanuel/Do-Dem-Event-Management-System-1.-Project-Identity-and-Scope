@@ -1,4 +1,4 @@
-import { DatePipe } from '@angular/common';
+import { ZonedDatePipe } from '../../shared/pipes/zoned-date.pipe';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Category, EventDto, PageDto } from '../../core/models/api.models';
@@ -11,7 +11,7 @@ import { EventActions, STATUS_FILTERS } from './event-helpers';
 
 @Component({
   selector: 'dd-event-list',
-  imports: [RouterLink, DatePipe, BadgeComponent, EmptyStateComponent, LoadingComponent, PaginationComponent, SearchInputComponent, IconComponent, CancelEventModalComponent],
+  imports: [ZonedDatePipe, RouterLink, BadgeComponent, EmptyStateComponent, LoadingComponent, PaginationComponent, SearchInputComponent, IconComponent, CancelEventModalComponent],
   template: `
   <section class="dd-card">
     <div class="bar">
@@ -48,7 +48,7 @@ import { EventActions, STATUS_FILTERS } from './event-helpers';
                   <td data-l="Event"><a class="ev" [routerLink]="['/app/events', e.id]">
                     <span class="th" [style.background-image]="e.bannerUrl ? 'url(' + e.bannerUrl + ')' : 'none'"></span>
                     <span><strong>{{ e.title }}</strong><small>{{ e.categoryName }}{{ e.location ? ' · ' + e.location : '' }}</small></span></a></td>
-                  <td data-l="Date">{{ e.startAt | date:'MMM d, y' }}<small>{{ e.startAt | date:'h:mm a' }}</small></td>
+                  <td data-l="Date">{{ e.startAt | zdate:'MMM d, y':e.timezone }}<small>{{ e.startAt | zdate:'h:mm a':e.timezone }}</small></td>
                   <td data-l="Status"><dd-badge [value]="e.lifecycle"/></td>
                   <td data-l="Tickets"><div class="pr"><div class="bar2"><i [style.width.%]="pct(e)"></i></div><small>{{ e.ticketsSold }} / {{ e.capacity }} sold</small></div></td>
                   <td class="ac" data-l="Actions">

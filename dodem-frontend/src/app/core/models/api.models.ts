@@ -103,6 +103,6 @@ export interface FeedbackSummary { average: number; count: number; perEvent: { e
 export type CheckInResult = 'CHECKED_IN' | 'ALREADY_CHECKED_IN' | 'WRONG_EVENT' | 'CANCELLED' | 'INVALID';
 export interface CheckInStats { total: number; checkedIn: number; remaining: number; percentage: number; }
 export interface CheckInOutcome { success: boolean; result: CheckInResult; message: string; ticket?: TicketDto; checkedAt?: string; stats: CheckInStats; }
-export interface DoorEvent { id: number; title: string; startAt: string; endAt: string; location?: string; }
+export interface DoorEvent { id: number; title: string; startAt: string; endAt: string; location?: string; timezone?: string; }
 
 export interface SearchResults { events: { id: number; title: string; subtitle?: string }[]; bookings: { id: number; title: string; subtitle?: string }[]; }
