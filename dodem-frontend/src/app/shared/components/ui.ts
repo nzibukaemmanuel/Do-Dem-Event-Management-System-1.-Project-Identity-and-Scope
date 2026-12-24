@@ -107,21 +107,51 @@ export class ModalComponent { open = input.required<boolean>(); title = input(''
   selector: 'dd-overlays',
   imports: [IconComponent],
   template: `
-    <div class="toasts" aria-live="polite">@for (t of toast.toasts(); track t.id) {
-      <div class="t" [class]="t.kind" (click)="toast.dismiss(t.id)"><dd-icon [name]="t.kind==='success'?'check':t.kind==='error'?'alert':'bell'" [size]="18"/>{{ t.text }}</div>}</div>
-    @if (confirm.current(); as c) {<div class="bg"><div class="c" role="alertdialog" aria-modal="true">
-      <h3>{{ c.title }}</h3><p>{{ c.message }}</p>
+    <div class="toasts">@for (t of toast.toasts(); track t.id) {
+      <div class="t" [class]="t.kind" [attr.role]="t.kind === 'error' ? 'alert' : 'status'">
+        <dd-icon [name]="t.kind==='success'?'check':t.kind==='error'?'alert':'bell'" [size]="18"/><span class="tx">{{ t.text }}</span>
+        <button type="button" class="x" aria-label="Dismiss notification" (click)="toast.dismiss(t.id)">×</button></div>}</div>
+    @if (confirm.current(); as c) {<div class="bg"><div class="c" role="alertdialog" aria-modal="true" aria-labelledby="dd-confirm-title" aria-describedby="dd-confirm-msg" (keydown)="onDialogKey($event)">
+      <h3 id="dd-confirm-title">{{ c.title }}</h3><p id="dd-confirm-msg">{{ c.message }}</p>
       <div class="a"><button class="n" (click)="confirm.answer(false)">Cancel</button>
       <button class="y" [class.danger]="c.danger" (click)="confirm.answer(true)">{{ c.confirmText || 'Confirm' }}</button></div></div></div>}`,
   styles: [`.toasts{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:2000;max-width:min(380px,calc(100vw - 32px))}
-    .t{display:flex;gap:10px;align-items:center;padding:12px 16px;border-radius:12px;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.2);cursor:pointer;font-weight:500}
+    .t{display:flex;gap:10px;align-items:center;padding:12px 16px;border-radius:12px;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.2);font-weight:500}.tx{flex:1;min-width:0;overflow-wrap:anywhere}
+    .x{background:transparent;color:#fff;border:0;font-size:20px;line-height:1;padding:0 4px;min-height:auto;cursor:pointer;border-radius:6px}.x:focus-visible{outline:2px solid #fff;outline-offset:2px}
     .success{background:var(--dd-success-text)}.error{background:var(--dd-danger-text)}.info{background:var(--dd-navy)}
     .bg{position:fixed;inset:0;background:rgba(23,24,45,.45);display:grid;place-items:center;z-index:1500;padding:16px}
     .c{background:#fff;border-radius:16px;padding:24px;max-width:420px;width:100%}p{color:var(--dd-text-muted)}
     .a{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}button{border:0;border-radius:999px;padding:10px 20px;font-weight:600;min-height:40px}
     .n{background:#eeeef0}.y{background:var(--dd-primary-strong);color:#fff}.y.danger{background:var(--dd-danger-text)}`],
 })
-export class OverlaysComponent { toast = inject(ToastService); confirm = inject(ConfirmService); }
+export class OverlaysComponent {
+  toast = inject(ToastService); confirm = inject(ConfirmService);
+  private opener: HTMLElement | null = null;
+
+  constructor() {
+    // keyboard users: focus moves into the dialog (on the safe choice) and returns to where it was when the dialog closes
+    effect(() => {
+      const open = this.confirm.current() !== null;
+      untracked(() => {
+        if (open) {
+          this.opener = document.activeElement as HTMLElement | null;
+          setTimeout(() => document.querySelector<HTMLElement>('.c .n')?.focus());
+        } else if (this.opener) { this.opener.focus?.(); this.opener = null; }
+      });
+    });
+  }
+
+  /** Escape cancels; Tab stays inside the dialog while it is open. */
+  onDialogKey(e: KeyboardEvent) {
+    if (e.key === 'Escape') { e.preventDefault(); this.confirm.answer(false); return; }
+    if (e.key !== 'Tab') return;
+    const buttons = Array.from((e.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('button'));
+    if (!buttons.length) return;
+    const first = buttons[0], last = buttons[buttons.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+}
 
 /** Event card used by the dashboard "All Events" grid and the public discovery page. */
 @Component({

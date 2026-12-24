@@ -100,3 +100,39 @@ describe('SkipLinkComponent', () => {
     expect(location.href).toBe(before);
   });
 });
+
+import { ConfirmService } from '../../core/services/confirm.service';
+import { ToastService } from '../../core/services/toast.service';
+import { OverlaysComponent } from './ui';
+
+describe('OverlaysComponent accessibility', () => {
+  it('announces errors assertively and other toasts politely, each with a keyboard-reachable dismiss button', () => {
+    const f = TestBed.createComponent(OverlaysComponent);
+    const toast = TestBed.inject(ToastService);
+    toast.error('Payment failed'); toast.success('Saved');
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    const roles = Array.from(el.querySelectorAll('.t')).map(t => [t.textContent!.replace('×', '').trim(), t.getAttribute('role')]);
+    expect(roles).toEqual([['Payment failed', 'alert'], ['Saved', 'status']]);
+    expect(el.querySelectorAll('button[aria-label="Dismiss notification"]').length).toBe(2);
+  });
+
+  it('confirm dialog is labelled, Escape cancels it, and Tab cycles inside it', async () => {
+    const f = TestBed.createComponent(OverlaysComponent);
+    const confirm = TestBed.inject(ConfirmService);
+    const answer = confirm.ask({ title: 'Delete event?', message: 'This cannot be undone.', confirmText: 'Delete' });
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    const dialog = el.querySelector('[role=alertdialog]') as HTMLElement;
+    expect(dialog.getAttribute('aria-labelledby')).toBe('dd-confirm-title');
+    expect(el.querySelector('#dd-confirm-title')!.textContent).toBe('Delete event?');
+
+    const [cancel, ok] = Array.from(dialog.querySelectorAll('button'));
+    ok.focus();
+    ok.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
+    expect(document.activeElement).toBe(cancel);                       // wrapped from last to first
+
+    dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    expect(await answer).toBe(false);
+  });
+});
