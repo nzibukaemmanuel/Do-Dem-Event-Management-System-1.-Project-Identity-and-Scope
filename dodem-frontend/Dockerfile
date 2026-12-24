@@ -5,7 +5,7 @@ RUN npm ci
 COPY . .
 RUN npm run build
 
-FROM nginx:1.29-alpine
+FROM nginx:1.31-alpine
 # nginx renders templates/*.template with the environment on start (only variables that are set as env vars are replaced)
 COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
 ENV NGINX_AUTH_RATE=60r/m NGINX_AUTH_BURST=20
