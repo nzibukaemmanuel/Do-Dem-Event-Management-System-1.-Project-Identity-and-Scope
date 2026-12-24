@@ -8,6 +8,8 @@ import { join } from 'node:path';
 const videoPath = join(mkdtempSync(join(tmpdir(), 'dodem-qr-')), 'ticket.y4m');
 let code = '';
 
+test.skip(({ browserName }) => browserName !== 'chromium', 'the fake camera video feed is a Chromium-only test device');
+
 test.use({
   launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', `--use-file-for-fake-video-capture=${videoPath}`] },
   permissions: ['camera'],
