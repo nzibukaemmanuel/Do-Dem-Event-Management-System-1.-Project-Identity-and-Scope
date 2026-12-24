@@ -10,6 +10,9 @@ FROM eclipse-temurin:21-jre
 WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/* && useradd -r -u 1001 dodem
 COPY --from=build /app/target/*.jar app.jar
+# Uploads live on a volume: create it owned by the unprivileged user so a fresh named volume is writable.
+RUN mkdir -p /data/uploads && chown -R dodem /data
+ENV UPLOAD_DIR=/data/uploads
 USER dodem
 EXPOSE 8090
 ENTRYPOINT ["java", "-jar", "app.jar"]
