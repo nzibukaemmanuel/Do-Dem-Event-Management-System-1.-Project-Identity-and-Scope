@@ -43,6 +43,9 @@ dodem:
     access-token-ttl: 15m
     refresh-token-ttl: 7d
     allowed-origins: ${CORS_ORIGINS:http://localhost:4200}
+    lockout:   # sign-in lockout per email address
+      max-attempts: ${LOGIN_MAX_ATTEMPTS:5}
+      minutes: ${LOGIN_LOCKOUT_MINUTES:15}
     rate-limit:
       enabled: ${RATE_LIMIT_ENABLED:true}
       auth-per-minute: ${RATE_LIMIT_AUTH:20}
