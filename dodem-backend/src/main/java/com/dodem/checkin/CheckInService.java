@@ -24,7 +24,7 @@ public class CheckInService {
     public enum Result { CHECKED_IN, ALREADY_CHECKED_IN, WRONG_EVENT, CANCELLED, INVALID }
     public record Stats(long total, long checkedIn, long remaining, double percentage) {}
     public record Outcome(boolean success, Result result, String message, TicketDto ticket, Instant checkedAt, Stats stats) {}
-    public record DoorEvent(Long id, String title, Instant startAt, Instant endAt, String location) {}
+    public record DoorEvent(Long id, String title, Instant startAt, Instant endAt, String location, String timezone) {}
 
     private final TicketRepository tickets;
     private final CheckInRepository checkIns;
@@ -74,7 +74,7 @@ public class CheckInService {
         Instant horizon = Instant.now().minusSeconds(86400);
         return list.stream().filter(e -> e.getStatus() == EventStatus.PUBLISHED && e.getEndAt().isAfter(horizon))
             .sorted(java.util.Comparator.comparing(Event::getStartAt))
-            .map(e -> new DoorEvent(e.getId(), e.getTitle(), e.getStartAt(), e.getEndAt(), e.getLocation())).toList();
+            .map(e -> new DoorEvent(e.getId(), e.getTitle(), e.getStartAt(), e.getEndAt(), e.getLocation(), e.getTimezone())).toList();
     }
 
     private Outcome out(boolean ok, Result r, String msg, TicketDto t, Instant at, Long eventId) {
