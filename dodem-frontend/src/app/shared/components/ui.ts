@@ -114,11 +114,11 @@ export class ModalComponent { open = input.required<boolean>(); title = input(''
       <button class="y" [class.danger]="c.danger" (click)="confirm.answer(true)">{{ c.confirmText || 'Confirm' }}</button></div></div></div>}`,
   styles: [`.toasts{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:2000;max-width:min(380px,calc(100vw - 32px))}
     .t{display:flex;gap:10px;align-items:center;padding:12px 16px;border-radius:12px;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.2);cursor:pointer;font-weight:500}
-    .success{background:var(--dd-success)}.error{background:var(--dd-danger)}.info{background:var(--dd-navy)}
+    .success{background:var(--dd-success-text)}.error{background:var(--dd-danger-text)}.info{background:var(--dd-navy)}
     .bg{position:fixed;inset:0;background:rgba(23,24,45,.45);display:grid;place-items:center;z-index:1500;padding:16px}
     .c{background:#fff;border-radius:16px;padding:24px;max-width:420px;width:100%}p{color:var(--dd-text-muted)}
     .a{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}button{border:0;border-radius:999px;padding:10px 20px;font-weight:600;min-height:40px}
-    .n{background:#eeeef0}.y{background:var(--dd-primary-strong);color:#fff}.y.danger{background:var(--dd-danger)}`],
+    .n{background:#eeeef0}.y{background:var(--dd-primary-strong);color:#fff}.y.danger{background:var(--dd-danger-text)}`],
 })
 export class OverlaysComponent { toast = inject(ToastService); confirm = inject(ConfirmService); }
 
