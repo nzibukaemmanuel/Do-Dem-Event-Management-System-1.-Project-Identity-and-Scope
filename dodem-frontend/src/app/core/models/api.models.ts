@@ -82,7 +82,7 @@ export interface Popular { category: string; events: number; ticketsSold: number
 
 export interface CalendarItem {
   kind: 'EVENT' | 'ACTIVITY'; id: number; eventId: number; title: string; startAt: string; endAt?: string; status: string;
-  category?: string; location?: string;
+  category?: string; location?: string; timezone?: string;
 }
 
 export interface FinSummary {

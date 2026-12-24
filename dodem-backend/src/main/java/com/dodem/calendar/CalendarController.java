@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.*;
 @PreAuthorize("hasAnyRole('ADMIN','ORGANIZER')")
 public class CalendarController {
     public record CalendarItem(String kind, Long id, Long eventId, String title, Instant startAt, Instant endAt, String status,
-                               String category, String location) {}
+                               String category, String location, String timezone) {}
 
     private final EventRepository events;
     private final EventActivityRepository activities;
@@ -35,15 +35,19 @@ public class CalendarController {
             u.isAdmin() ? cb.conjunction() : cb.equal(r.get("organizer").get("id"), u.id())));
         List<CalendarItem> out = new ArrayList<>();
         for (Event e : list) out.add(new CalendarItem("EVENT", e.getId(), e.getId(), e.getTitle(), e.getStartAt(), e.getEndAt(),
-            e.lifecycle(), e.getCategory().getName(), e.getLocation()));
+            e.lifecycle(), e.getCategory().getName(), e.getLocation(), e.getTimezone()));
         if (!list.isEmpty()) {
             for (EventActivity a : activities.findByEventIdInAndStartsAtBetween(list.stream().map(Event::getId).toList(), from, to)) {
                 String title = list.stream().filter(e -> e.getId().equals(a.getEventId())).findFirst().map(Event::getTitle).orElse("");
                 out.add(new CalendarItem("ACTIVITY", a.getId(), a.getEventId(), a.getTitle() + " · " + title, a.getStartsAt(), a.getEndsAt(),
-                    "ACTIVITY", null, null));
+                    "ACTIVITY", null, null, zoneOf(list, a.getEventId())));
             }
         }
         out.sort(Comparator.comparing(CalendarItem::startAt));
         return out;
+    }
+
+    private static String zoneOf(List<Event> list, Long eventId) {
+        return list.stream().filter(e -> e.getId().equals(eventId)).findFirst().map(Event::getTimezone).orElse("UTC");
     }
 }
