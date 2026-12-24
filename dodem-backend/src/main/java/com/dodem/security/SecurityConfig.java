@@ -30,7 +30,19 @@ public class SecurityConfig {
     @Bean
     PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(); }
 
+    /** Actuator on the internal management port (never published or proxied): open to the monitoring stack on the private network. */
     @Bean
+    @org.springframework.core.annotation.Order(1)
+    SecurityFilterChain management(HttpSecurity http, @org.springframework.beans.factory.annotation.Value("${management.server.port:-1}") int managementPort) throws Exception {
+        http.securityMatcher(r -> managementPort > 0 && r.getLocalPort() == managementPort)
+            .csrf(AbstractHttpConfigurer::disable)
+            .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .authorizeHttpRequests(a -> a.requestMatchers("/actuator/health/**", "/actuator/info", "/actuator/prometheus", "/actuator/metrics/**").permitAll().anyRequest().denyAll());
+        return http.build();
+    }
+
+    @Bean
+    @org.springframework.core.annotation.Order(2)
     SecurityFilterChain chain(HttpSecurity http) throws Exception {
         http.csrf(AbstractHttpConfigurer::disable)
             .cors(c -> c.configurationSource(cors()))

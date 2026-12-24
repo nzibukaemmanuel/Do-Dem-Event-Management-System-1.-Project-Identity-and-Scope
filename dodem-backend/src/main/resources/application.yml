@@ -65,6 +65,8 @@ springdoc:
     path: /swagger-ui.html
 
 management:
+  server:
+    port: ${MANAGEMENT_PORT:8091}   # internal only: never published or proxied; Prometheus scrapes it inside the compose network
   endpoints:
     web:
       exposure:
