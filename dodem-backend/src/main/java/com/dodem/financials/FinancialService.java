@@ -16,6 +16,7 @@ public class FinancialService {
         FinancialTransaction t = new FinancialTransaction();
         t.setType(type); t.setEventId(eventId); t.setPaymentId(payment == null ? null : payment.getId());
         t.setAmount(amount); t.setDescription(description);
+        if (payment != null && payment.getBooking() != null) { t.setCurrency(payment.getCurrency()); t.setExchangeRate(payment.getBooking().getExchangeRate()); }
         return repo.save(t);
     }
 }

@@ -81,9 +81,9 @@ public class AnalyticsService {
             BigDecimal[] a = acc.get(YearMonth.from(x.getOccurredAt().atZone(ZoneOffset.UTC)));
             if (a == null) continue;
             switch (x.getType()) {
-                case REVENUE -> { a[0] = a[0].add(x.getAmount()); a[1] = a[1].add(x.getAmount()); }
-                case REFUND -> { a[0] = a[0].subtract(x.getAmount()); a[1] = a[1].subtract(x.getAmount()); }
-                case EXPENSE -> a[1] = a[1].subtract(x.getAmount());
+                case REVENUE -> { a[0] = a[0].add(x.baseAmount()); a[1] = a[1].add(x.baseAmount()); }
+                case REFUND -> { a[0] = a[0].subtract(x.baseAmount()); a[1] = a[1].subtract(x.baseAmount()); }
+                case EXPENSE -> a[1] = a[1].subtract(x.baseAmount());
             }
         }
         List<Point> pts = acc.entrySet().stream().map(en -> new Point(en.getKey().toString(),
