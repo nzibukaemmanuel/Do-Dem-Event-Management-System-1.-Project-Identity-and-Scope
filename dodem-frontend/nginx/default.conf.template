@@ -1,5 +1,5 @@
 # Second line of defence for the auth endpoints; the API applies its own per-IP limits too.
-limit_req_zone $binary_remote_addr zone=auth:10m rate=60r/m;
+limit_req_zone $binary_remote_addr zone=auth:10m rate=${NGINX_AUTH_RATE};
 
 server {
   listen 80;
@@ -27,7 +27,7 @@ server {
   gzip_types text/css application/javascript application/json image/svg+xml text/plain;
 
   location ^~ /api/auth/ {
-    limit_req zone=auth burst=20 nodelay;
+    limit_req zone=auth burst=${NGINX_AUTH_BURST} nodelay;
     limit_req_status 429;
     proxy_pass $backend;
     proxy_hide_header X-Frame-Options;      # nginx adds its own copies
