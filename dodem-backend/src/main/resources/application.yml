@@ -32,9 +32,13 @@ server:
 
 dodem:
   # Real payment gateways: each one is offered to customers only when its credentials are set.
+  rates:
+    feed:
+      enabled: ${RATE_FEED_ENABLED:false}      # pulls rates only for currencies an admin set to "automatic"
+      url: "${RATE_FEED_URL:https://open.er-api.com/v6/latest/{base}}"
   gateways:
     public-url: ${PUBLIC_URL:http://localhost}
-    momo: { base-url: "${MOMO_BASE_URL:https://sandbox.momodeveloper.mtn.com}", subscription-key: "${MOMO_SUBSCRIPTION_KEY:}", api-user: "${MOMO_API_USER:}", api-key: "${MOMO_API_KEY:}", target-environment: "${MOMO_TARGET_ENV:sandbox}" }
+    momo: { base-url: "${MOMO_BASE_URL:https://sandbox.momodeveloper.mtn.com}", subscription-key: "${MOMO_SUBSCRIPTION_KEY:}", api-user: "${MOMO_API_USER:}", api-key: "${MOMO_API_KEY:}", target-environment: "${MOMO_TARGET_ENV:sandbox}", disbursement-subscription-key: "${MOMO_DISB_SUBSCRIPTION_KEY:}", disbursement-api-user: "${MOMO_DISB_API_USER:}", disbursement-api-key: "${MOMO_DISB_API_KEY:}" }
     airtel: { base-url: "${AIRTEL_BASE_URL:https://openapiuat.airtel.africa}", client-id: "${AIRTEL_CLIENT_ID:}", client-secret: "${AIRTEL_CLIENT_SECRET:}", country: "${AIRTEL_COUNTRY:GH}" }
     stripe: { base-url: "${STRIPE_BASE_URL:https://api.stripe.com}", secret-key: "${STRIPE_SECRET_KEY:}" }
   security:
@@ -54,6 +58,7 @@ dodem:
     reservation-ttl: 15m
     service-fee-percent: ${SERVICE_FEE_PERCENT:0}
     tax-percent: ${TAX_PERCENT:0}
+    fixed-fee: ${BOOKING_FIXED_FEE:0}   # flat fee per paid booking, in the base currency
     cancellation-cutoff: 24h     # attendees may self-cancel until this long before start
     currency: ${CURRENCY:USD}
   storage:
