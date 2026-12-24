@@ -1,4 +1,5 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
+import { DomSanitizer } from '@angular/platform-browser';
 
 const P: Record<string, string> = {
   dashboard: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
@@ -50,5 +51,7 @@ const P: Record<string, string> = {
 export class IconComponent {
   name = input.required<string>();
   size = input(20);
-  html = computed(() => P[this.name()] ?? '');
+  private sanitizer = inject(DomSanitizer);
+  // P holds only static, hard-coded SVG path markup, so trusting it is safe.
+  html = computed(() => this.sanitizer.bypassSecurityTrustHtml(P[this.name()] ?? ''));
 }

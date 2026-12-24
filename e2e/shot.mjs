@@ -1,0 +1,10 @@
+import { chromium } from '@playwright/test';
+const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1440, height: 1000 } });
+const errs=[]; p.on('console', m => m.type()==='error' && errs.push(m.text())); p.on('pageerror', e => errs.push(String(e)));
+await p.goto('http://localhost:4200/login');
+await p.screenshot({ path: 'login.png' });
+await p.fill('input[type=email]', 'organizer@dodem.test'); await p.fill('input[type=password]', 'Organizer@1234');
+await p.click('button[type=submit]'); await p.waitForURL('**/app/**', { timeout: 15000 });
+await p.waitForTimeout(3000); await p.screenshot({ path: 'dash.png', fullPage: true });
+console.log(p.url(), errs.slice(0,8));
+await b.close();
