@@ -19,7 +19,7 @@ test.describe('gallery', () => {
     const photo = page.getByRole('button', { name: 'Delete photo' });
     await expect(photo).toHaveCount(1);
     await photo.click();
-    await page.getByRole('button', { name: /^(Delete|Confirm)/ }).last().click();
+    await page.locator('button.y').click();   // confirm dialog
     await expect(page.getByRole('button', { name: 'Delete photo' })).toHaveCount(0);
   });
 
