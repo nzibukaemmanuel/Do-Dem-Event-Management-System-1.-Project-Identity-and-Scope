@@ -16,6 +16,7 @@ const ITEMS: Item[] = [
   { label: 'Gallery', icon: 'gallery', link: '/app/gallery', roles: ['ADMIN', 'ORGANIZER'] },
   { label: 'Feedback', icon: 'feedback', link: '/app/feedback', roles: ['ADMIN', 'ORGANIZER'] },
   { label: 'Check-in', icon: 'scan', link: '/app/check-in', roles: ['ADMIN', 'ORGANIZER', 'STAFF'] },
+  { label: 'Currencies', icon: 'financials', link: '/app/admin/currencies', roles: ['ADMIN'] },
   { label: 'Users', icon: 'users', link: '/app/admin/users', roles: ['ADMIN'] },
 ];
 
