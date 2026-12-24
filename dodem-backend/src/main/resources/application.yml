@@ -25,6 +25,7 @@ spring:
 
 server:
   port: ${SERVER_PORT:8090}
+  forward-headers-strategy: native   # trust X-Forwarded-* from the reverse proxy so rate limits see client IPs
   error:
     include-message: always
     include-stacktrace: never
@@ -36,6 +37,10 @@ dodem:
     access-token-ttl: 15m
     refresh-token-ttl: 7d
     allowed-origins: ${CORS_ORIGINS:http://localhost:4200}
+    rate-limit:
+      enabled: ${RATE_LIMIT_ENABLED:true}
+      auth-per-minute: ${RATE_LIMIT_AUTH:20}
+      booking-per-minute: ${RATE_LIMIT_BOOKING:30}
   booking:
     reservation-ttl: 15m
     service-fee-percent: ${SERVICE_FEE_PERCENT:0}
