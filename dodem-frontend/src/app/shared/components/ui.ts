@@ -125,7 +125,7 @@ export class OverlaysComponent { toast = inject(ToastService); confirm = inject(
 /** Event card used by the dashboard "All Events" grid and the public discovery page. */
 @Component({
   selector: 'dd-event-card',
-  imports: [RouterLink, DatePipe, IconComponent],
+  imports: [RouterLink, DatePipe, CurrencyPipe, IconComponent],
   template: `<a class="c" [routerLink]="link()">
     <div class="img" [style.background-image]="event().bannerUrl ? 'url(' + event().bannerUrl + ')' : 'none'"><span class="cat">{{ event().categoryName }}</span>
       @if (event().lifecycle==='CANCELLED') {<span class="cx">Cancelled</span>}</div>
