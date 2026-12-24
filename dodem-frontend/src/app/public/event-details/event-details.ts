@@ -1,4 +1,5 @@
 import { DatePipe } from '@angular/common';
+import { ZonedDatePipe } from '../../shared/pipes/zoned-date.pipe';
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { ApiService } from '../../core/services/api.service';
@@ -13,7 +14,7 @@ interface RatingSummary { average: number; count: number; latest: { id: number; 
 
 @Component({
   selector: 'dd-event-details',
-  imports: [DatePipe, RouterLink, MoneyPipe, IconComponent, LoadingComponent],
+  imports: [ZonedDatePipe, DatePipe, RouterLink, MoneyPipe, IconComponent, LoadingComponent],
   template: `
   @if (loading()) {<dd-loading/>}
   @else if (error()) {<div class="page"><div class="dd-card err" role="alert"><h3>Event unavailable</h3><p>{{ error() }}</p><a class="dd-btn" routerLink="/">Browse events</a></div></div>}
@@ -26,7 +27,7 @@ interface RatingSummary { average: number; count: number; latest: { id: number; 
           @if (e.lifecycle==='CANCELLED') {<span class="tag bad">Cancelled</span>} @else if (e.lifecycle==='COMPLETED') {<span class="tag">Ended</span>} @else if (e.lifecycle==='ONGOING') {<span class="tag ok">Happening now</span>}
           <h1>{{ e.title }}</h1>
           <ul class="meta">
-            <li><dd-icon name="calendar" [size]="18"/><span>{{ e.startAt | date:'EEEE, MMM d, y':e.timezone }}<br><small>{{ e.startAt | date:'h:mm a':e.timezone }} – {{ e.endAt | date:'h:mm a z':e.timezone }}</small></span></li>
+            <li><dd-icon name="calendar" [size]="18"/><span>{{ e.startAt | zdate:'EEEE, MMM d, y':e.timezone }}<br><small>{{ e.startAt | zdate:'h:mm a':e.timezone }} – {{ e.endAt | zdate:'h:mm a z':e.timezone }}</small></span></li>
             <li><dd-icon name="pin" [size]="18"/><span>{{ e.venueName || e.location || 'Location to be announced' }}@if (e.venueName && e.location) {<br><small>{{ e.location }}</small>}</span></li>
             <li><dd-icon name="user" [size]="18"/><span>Organized by {{ e.organizerName }}</span></li>
             @if (rating() && rating()!.count) {<li><dd-icon name="star" [size]="18"/><span><strong>{{ rating()!.average }}</strong> / 5 <small>({{ rating()!.count }} review{{ rating()!.count===1?'':'s' }})</small></span></li>}

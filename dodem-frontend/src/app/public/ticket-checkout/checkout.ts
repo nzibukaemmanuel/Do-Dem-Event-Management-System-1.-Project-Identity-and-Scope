@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { DatePipe } from '@angular/common';
+import { ZonedDatePipe } from '../../shared/pipes/zoned-date.pipe';
 import { Component, DestroyRef, computed, effect, inject, input, signal } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -17,7 +17,7 @@ interface Saved { reference: string; email: string; }
 
 @Component({
   selector: 'dd-checkout',
-  imports: [ReactiveFormsModule, RouterLink, DatePipe, MoneyPipe, LoadingComponent, IconComponent],
+  imports: [ZonedDatePipe, ReactiveFormsModule, RouterLink, MoneyPipe, LoadingComponent, IconComponent],
   template: `
   @if (loading()) {<dd-loading/>}
   @else if (loadError()) {<div class="page"><div class="dd-card center" role="alert"><h3>We couldn't start checkout</h3><p>{{ loadError() }}</p><a class="dd-btn" [routerLink]="['/events', id()]">Back to event</a></div></div>}
@@ -85,7 +85,7 @@ interface Saved { reference: string; email: string; }
 
       <aside class="dd-card sum">
         <h2>Order summary</h2>
-        <div class="ev"><strong>{{ e.title }}</strong><small>{{ e.startAt | date:'EEE, MMM d, y · h:mm a z':e.timezone }}</small><small>{{ e.venueName || e.location }}</small></div>
+        <div class="ev"><strong>{{ e.title }}</strong><small>{{ e.startAt | zdate:'EEE, MMM d, y · h:mm a z':e.timezone }}</small><small>{{ e.venueName || e.location }}</small></div>
         @for (l of displayLines(); track l.ticketTypeId) {<div class="ln"><span>{{ l.quantity }} × {{ l.name }}</span><span>{{ l.quantity * l.unitPrice | money:currency() }}</span></div>}
         @if (booking(); as b) {
           <div class="ln"><span>Subtotal</span><span>{{ b.subtotal | money:b.currency }}</span></div>

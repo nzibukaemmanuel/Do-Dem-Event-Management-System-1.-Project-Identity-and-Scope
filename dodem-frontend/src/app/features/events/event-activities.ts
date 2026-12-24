@@ -1,4 +1,4 @@
-import { DatePipe } from '@angular/common';
+import { ZonedDatePipe } from '../../shared/pipes/zoned-date.pipe';
 import { Component, OnInit, inject, input, output, signal } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { Activity } from '../../core/models/api.models';
@@ -18,7 +18,7 @@ function endAfter(g: AbstractControl): ValidationErrors | null {
 /** Schedule / activities of one event: list + add + edit + delete. */
 @Component({
   selector: 'dd-activities',
-  imports: [ReactiveFormsModule, DatePipe, IconComponent, EmptyStateComponent, LoadingComponent],
+  imports: [ZonedDatePipe, ReactiveFormsModule, IconComponent, EmptyStateComponent, LoadingComponent],
   template: `
   <form [formGroup]="form" (ngSubmit)="save()" novalidate class="f">
     <h4>{{ editing() ? 'Edit activity' : 'Add activity' }}</h4>
@@ -46,7 +46,7 @@ function endAfter(g: AbstractControl): ValidationErrors | null {
   @else {
     <ul class="list">
       @for (a of items(); track a.id) {
-        <li><div class="when"><strong>{{ a.startsAt | date:'MMM d':timezone() }}</strong><span>{{ a.startsAt | date:'h:mm a':timezone() }}{{ a.endsAt ? ' - ' + (a.endsAt | date:'h:mm a z':timezone()) : '' }}</span></div>
+        <li><div class="when"><strong>{{ a.startsAt | zdate:'MMM d':timezone() }}</strong><span>{{ a.startsAt | zdate:'h:mm a':timezone() }}{{ a.endsAt ? ' - ' + (a.endsAt | zdate:'h:mm a z':timezone()) : '' }}</span></div>
           <div class="what"><strong>{{ a.title }}</strong>@if (a.description) {<small>{{ a.description }}</small>}</div>
           <span class="btns"><button type="button" class="ib" (click)="edit(a)" aria-label="Edit activity"><dd-icon name="edit" [size]="16"/></button>
             <button type="button" class="ib del" (click)="remove(a)" aria-label="Delete activity"><dd-icon name="trash" [size]="16"/></button></span></li>
