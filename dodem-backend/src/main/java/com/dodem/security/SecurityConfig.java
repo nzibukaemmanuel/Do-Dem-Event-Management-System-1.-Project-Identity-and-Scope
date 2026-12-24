@@ -1,7 +1,6 @@
 package com.dodem.security;
 
 import com.dodem.config.AppProperties;
-import java.util.Arrays;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -54,9 +53,11 @@ public class SecurityConfig {
 
     private CorsConfigurationSource cors() {
         CorsConfiguration c = new CorsConfiguration();
-        c.setAllowedOrigins(Arrays.stream(props.security().allowedOrigins().split(",")).map(String::trim).toList());
+        c.setAllowedOrigins(CorsOrigins.parse(props.security().allowedOrigins()));
+        c.setAllowCredentials(false);   // bearer tokens only, no cookies
+        c.setMaxAge(java.time.Duration.ofHours(1));
         c.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        c.setAllowedHeaders(List.of("Authorization", "Content-Type", "Idempotency-Key"));
+        c.setAllowedHeaders(List.of("Authorization", "Content-Type", "Idempotency-Key", "Accept"));
         c.setExposedHeaders(List.of("Content-Disposition"));
         UrlBasedCorsConfigurationSource s = new UrlBasedCorsConfigurationSource();
         s.registerCorsConfiguration("/**", c);
