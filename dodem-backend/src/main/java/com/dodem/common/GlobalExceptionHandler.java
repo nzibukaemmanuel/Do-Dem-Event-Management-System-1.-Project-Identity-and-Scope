@@ -59,6 +59,24 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(ErrorResponse.of(409, "The request conflicts with existing data"));
     }
 
+    /** Spring MVC protocol errors (405, 406, 415, 404 for unknown paths) keep their own status instead of becoming a 500. */
+    @ExceptionHandler({org.springframework.web.HttpRequestMethodNotSupportedException.class,
+        org.springframework.web.HttpMediaTypeNotSupportedException.class,
+        org.springframework.web.HttpMediaTypeNotAcceptableException.class,
+        org.springframework.web.servlet.resource.NoResourceFoundException.class,
+        org.springframework.web.servlet.NoHandlerFoundException.class})
+    ResponseEntity<ErrorResponse> protocol(Exception e) {
+        int code = e instanceof org.springframework.web.ErrorResponse er ? er.getStatusCode().value() : 400;
+        String msg = switch (code) {
+            case 404 -> "Not found";
+            case 405 -> "Method not allowed";
+            case 406 -> "Not acceptable";
+            case 415 -> "Unsupported media type";
+            default -> "Bad request";
+        };
+        return ResponseEntity.status(code).contentType(org.springframework.http.MediaType.APPLICATION_JSON).body(ErrorResponse.of(code, msg));
+    }
+
     @ExceptionHandler(Exception.class)
     ResponseEntity<ErrorResponse> other(Exception e) {
         log.error("Unhandled error", e);
