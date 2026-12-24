@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { Category, EventDto, EventRequest, Venue } from '../../core/models/api.models';
+import { Category, CurrencyOverview, EventDto, EventRequest, Venue } from '../../core/models/api.models';
 import { ApiService } from '../../core/services/api.service';
 import { errorMessage } from '../../core/services/error.util';
 import { ToastService } from '../../core/services/toast.service';
@@ -58,6 +58,10 @@ function endAfterStart(g: AbstractControl): ValidationErrors | null {
       <div class="f"><label for="ef-tz">Time zone *</label>
         <select id="ef-tz" formControlName="timezone">@for (z of zones; track z) {<option [value]="z">{{ z }}</option>}</select>
         <span class="hint">Start and end times below are in this time zone; attendees see them in it too.</span></div>
+
+      <div class="f"><label for="ef-cur">Currency</label>
+        <select id="ef-cur" formControlName="currency"><option value="">Platform default ({{ currencies().base }})</option>@for (r of currencies().rates; track r.currency) {<option [value]="r.currency">{{ r.currency }}</option>}</select>
+        <span class="hint">@if (isEdit()) {Cannot be changed once the event has bookings. }Only currencies an administrator has priced are listed.</span></div>
 
       <div class="f"><label for="ef-start">Starts *</label>
         <input id="ef-start" type="datetime-local" formControlName="startAt" [class.bad]="bad('startAt')" />
@@ -152,6 +156,7 @@ export class EventFormComponent implements OnInit {
     bannerUrl: ['', Validators.maxLength(500)],
     featured: [false],
     timezone: [browserZone(), Validators.required],
+    currency: [''],
   }, { validators: endAfterStart });
 
   venueForm = this.fb.group({
@@ -159,8 +164,10 @@ export class EventFormComponent implements OnInit {
     country: [''], capacity: this.fb.control<number | null>(null),
   });
 
+  currencies = signal<CurrencyOverview>({ base: '', rates: [] });
   zones = (() => { const z = allZones(); const b = browserZone(); return z.includes(b) ? z : [b, ...z]; })();
   ngOnInit() {
+    this.api.get<CurrencyOverview>('/currencies').subscribe({ next: c => this.currencies.set(c), error: () => undefined });
     this.api.get<Category[]>('/public/categories').subscribe({ next: c => this.categories.set(c), error: e => this.toast.error(errorMessage(e, 'Could not load categories.')) });
     this.api.get<Venue[]>('/public/venues').subscribe({ next: v => this.venues.set(v), error: () => undefined });
     this.form.controls.bannerUrl.valueChanges.subscribe(v => { if (!this.file()) this.preview.set(v ?? ''); });
@@ -174,7 +181,7 @@ export class EventFormComponent implements OnInit {
             title: e.title, description: e.description ?? '', categoryId: e.categoryId, venueId: e.venueId ?? null, location: e.location ?? '',
             startAt: toZonedInput(e.startAt, e.timezone || 'UTC'), endAt: toZonedInput(e.endAt, e.timezone || 'UTC'), capacity: e.capacity,
             salesStartAt: toZonedInput(e.salesStartAt, e.timezone || 'UTC'), salesEndAt: toZonedInput(e.salesEndAt, e.timezone || 'UTC'),
-            cancellationPolicy: e.cancellationPolicy ?? '', bannerUrl: e.bannerUrl ?? '', featured: e.featured, timezone: e.timezone || 'UTC',
+            cancellationPolicy: e.cancellationPolicy ?? '', bannerUrl: e.bannerUrl ?? '', featured: e.featured, timezone: e.timezone || 'UTC', currency: e.currency || '',
           });
           this.preview.set(e.bannerUrl ?? '');
           this.loading.set(false);
@@ -216,7 +223,7 @@ export class EventFormComponent implements OnInit {
       title: v.title!.trim(), description: v.description || undefined, categoryId: v.categoryId!, venueId: v.venueId,
       location: v.location || undefined, startAt: fromZonedInput(v.startAt, v.timezone!)!, endAt: fromZonedInput(v.endAt, v.timezone!)!, capacity: Number(v.capacity),
       salesStartAt: fromZonedInput(v.salesStartAt, v.timezone!), salesEndAt: fromZonedInput(v.salesEndAt, v.timezone!),
-      cancellationPolicy: v.cancellationPolicy || undefined, bannerUrl: v.bannerUrl || undefined, featured: !!v.featured, timezone: v.timezone!,
+      cancellationPolicy: v.cancellationPolicy || undefined, bannerUrl: v.bannerUrl || undefined, featured: !!v.featured, timezone: v.timezone!, currency: v.currency || undefined,
     };
     this.saving.set(true);
     const req = this.isEdit() ? this.api.put<EventDto>(`/events/${this.id()}`, body) : this.api.post<EventDto>('/events', body);

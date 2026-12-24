@@ -26,13 +26,15 @@ export interface EventDto {
   venueId?: number; venueName?: string; location?: string; startAt: string; endAt: string; capacity: number;
   salesStartAt?: string; salesEndAt?: string; cancellationPolicy?: string; status: EventStatus; lifecycle: Lifecycle;
   featured: boolean; organizerId: number; organizerName: string; ticketsSold: number; ticketsAvailable: number;
-  minPrice?: number; salesOpen: boolean; ticketTypes?: TicketType[]; images?: string[]; timezone: string;
+  minPrice?: number; salesOpen: boolean; ticketTypes?: TicketType[]; images?: string[]; timezone: string; currency: string;
 }
 export interface EventRequest {
   title: string; description?: string; categoryId: number; venueId?: number | null; location?: string;
   startAt: string; endAt: string; capacity: number; salesStartAt?: string | null; salesEndAt?: string | null;
-  cancellationPolicy?: string; bannerUrl?: string; featured?: boolean; timezone?: string;
+  cancellationPolicy?: string; bannerUrl?: string; featured?: boolean; timezone?: string; currency?: string;
 }
+export interface ExchangeRate { currency: string; rateToBase: number; updatedAt: string; }
+export interface CurrencyOverview { base: string; rates: ExchangeRate[]; }
 export interface StaffMember { userId: number; email: string; fullName: string; }
 export interface Activity { id: number; eventId: number; title: string; description?: string; startsAt: string; endsAt?: string; }
 
@@ -88,7 +90,7 @@ export interface FinSummary {
   pendingPayments: number; successfulPayments: number; successfulAmount: number; currency: string;
   revenuePerEvent: { label: string; id: number; amount: number }[]; revenuePerMonth: { label: string; amount: number }[];
 }
-export interface FinTx { id: number; type: 'REVENUE' | 'REFUND' | 'EXPENSE'; amount: number; description?: string; eventId?: number; eventTitle?: string; occurredAt: string; }
+export interface FinTx { id: number; type: 'REVENUE' | 'REFUND' | 'EXPENSE'; amount: number; description?: string; eventId?: number; eventTitle?: string; occurredAt: string; currency: string; baseAmount: number; }
 
 export interface Message { id: number; sender: string; subject: string; body: string; read: boolean; createdAt: string; }
 export interface AppNotification { id: number; type: string; title: string; body?: string; read: boolean; createdAt: string; }

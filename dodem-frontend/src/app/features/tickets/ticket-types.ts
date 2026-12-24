@@ -10,7 +10,7 @@ import { ToastService } from '../../core/services/toast.service';
 import { MoneyPipe } from '../../shared/pipes/money.pipe';
 import { EmptyStateComponent, LoadingComponent, ModalComponent } from '../../shared/components/ui';
 import { IconComponent } from '../../shared/components/icon';
-import { PublicConfig, fromZonedInput, toZonedInput } from '../events/event-helpers';
+import { fromZonedInput, toZonedInput } from '../events/event-helpers';
 
 function salesRange(g: AbstractControl): ValidationErrors | null {
   const a = g.get('salesStartAt')?.value, b = g.get('salesEndAt')?.value;
@@ -99,8 +99,7 @@ export class TicketTypesComponent implements OnInit {
   private fb = inject(FormBuilder);
   private toast = inject(ToastService);
   private confirm = inject(ConfirmService);
-  private cfg = inject(PublicConfig);
-  currency = this.cfg.currency;
+  currency = input('USD');
 
   eventId = input.required<number>();
   /** IANA zone of the event; sales windows are entered and shown in it. */

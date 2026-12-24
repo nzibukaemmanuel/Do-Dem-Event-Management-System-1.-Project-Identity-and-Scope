@@ -132,7 +132,7 @@ export class OverlaysComponent { toast = inject(ToastService); confirm = inject(
     <div class="b"><h4>{{ event().title }}</h4>
       <p class="m"><dd-icon name="pin" [size]="14"/>{{ event().location || 'Location to be announced' }}</p>
       <p class="m"><dd-icon name="calendar" [size]="14"/>{{ event().startAt | date:'MMM d, y · h:mm a':event().timezone }}</p>
-      @if (showPrice() && event().minPrice != null) {<p class="p">From {{ event().minPrice === 0 ? 'Free' : (event().minPrice! | currency:currency():'symbol':'1.0-2') }}</p>}
+      @if (showPrice() && event().minPrice != null) {<p class="p">From {{ event().minPrice === 0 ? 'Free' : (event().minPrice! | currency:(event().currency || currency()):'symbol':'1.0-2') }}</p>}
     </div></a>`,
   styles: [`.c{display:block;background:#fff;border-radius:16px;overflow:hidden;box-shadow:var(--dd-shadow);transition:transform .15s,box-shadow .15s}
     .c:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(23,24,45,.1)}

@@ -77,7 +77,7 @@ type Tab = 'overview' | 'tickets' | 'attendees' | 'staff' | 'schedule';
               <a class="dd-btn dd-btn--ghost" [href]="publicLink()" target="_blank" rel="noopener">Open</a></div>
             @if (e.status !== 'PUBLISHED') {<small>This event is not published yet, so the public page is hidden.</small>}</div>
         }
-        @case ('tickets') {<dd-ticket-types [eventId]="e.id" [timezone]="e.timezone" (changed)="refreshStats()"/>}
+        @case ('tickets') {<dd-ticket-types [eventId]="e.id" [timezone]="e.timezone" [currency]="e.currency" (changed)="refreshStats()"/>}
         @case ('attendees') {<dd-event-attendees [eventId]="e.id"/>}
         @case ('staff') {<dd-event-staff [eventId]="e.id"/>}
         @case ('schedule') {<dd-activities [eventId]="e.id" [timezone]="e.timezone" [defaultStart]="e.startAt"/>}
@@ -111,7 +111,9 @@ export class EventDetailComponent implements OnInit {
   private actions = inject(EventActions);
   private router = inject(Router);
   private toast = inject(ToastService);
-  currency = inject(PublicConfig).currency;
+  private baseCurrency = inject(PublicConfig).currency;
+  /** The event sells in its own currency; the platform base is only the fallback. */
+  currency = computed(() => this.ev()?.currency || this.baseCurrency());
 
   id = input.required<string>();
   ev = signal<EventDto | null>(null);
