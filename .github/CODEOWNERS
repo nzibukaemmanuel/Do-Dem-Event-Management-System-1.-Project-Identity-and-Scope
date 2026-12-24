@@ -1,0 +1,10 @@
+# Every change needs a review from the code owner. Security-sensitive areas are listed explicitly so they stay owned
+# even if the catch-all is later narrowed.
+*                                   @nzibukaemmanuel
+/dodem-backend/src/main/java/com/dodem/security/   @nzibukaemmanuel
+/dodem-backend/src/main/java/com/dodem/auth/       @nzibukaemmanuel
+/dodem-backend/src/main/java/com/dodem/payments/   @nzibukaemmanuel
+/dodem-backend/src/main/resources/db/migration/    @nzibukaemmanuel
+/dodem-frontend/nginx/                              @nzibukaemmanuel
+/.github/                                           @nzibukaemmanuel
+/docker-compose*.yml                                @nzibukaemmanuel
