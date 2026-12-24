@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: dodem
+    folder: Do-Dem
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards
