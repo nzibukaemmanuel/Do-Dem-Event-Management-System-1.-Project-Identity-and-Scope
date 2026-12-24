@@ -152,7 +152,6 @@ export class CheckoutComponent {
     const tick = setInterval(() => this.now.set(Date.now()), 1000);
     const poll = setInterval(() => { if (this.initiated() && !this.busy() && !this.expired()) this.verify(false); }, 4000);
     this.destroyRef.onDestroy(() => { clearInterval(tick); clearInterval(poll); });
-    this.api.get<{ currency: string }>('/public/config').subscribe({ next: c => this.currency.set(c.currency), error: () => undefined });
     effect(() => this.init(this.id(), this.t()));
   }
 
@@ -162,6 +161,7 @@ export class CheckoutComponent {
     this.api.get<EventDto>(`/public/events/${id}`).subscribe({
       next: e => {
         this.event.set(e);
+        this.currency.set(e.currency || this.currency());
         const saved = this.readSaved();
         if (saved) { this.resume(saved, e, t); return; }
         this.applySelection(e, t);

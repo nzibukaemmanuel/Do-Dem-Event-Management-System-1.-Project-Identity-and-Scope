@@ -100,12 +100,11 @@ export class EventDetailsComponent {
   });
 
   constructor() {
-    this.api.get<{ currency: string }>('/public/config').subscribe({ next: c => this.currency.set(c.currency), error: () => undefined });
     effect(() => {
       const id = this.id();
       this.loading.set(true); this.error.set(''); this.sel.set({});
       this.api.get<EventDto>(`/public/events/${id}`).subscribe({
-        next: e => { this.event.set(e); this.loading.set(false); },
+        next: e => { this.event.set(e); this.currency.set(e.currency || this.currency()); this.loading.set(false); },
         error: err => { this.error.set(err?.status === 404 ? 'This event could not be found or is no longer published.' : errorMessage(err)); this.loading.set(false); },
       });
       this.api.get<RatingSummary>(`/public/events/${id}/feedback`).subscribe({ next: r => this.rating.set(r), error: () => this.rating.set(null) });

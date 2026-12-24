@@ -56,10 +56,10 @@ import { ExpenseModalComponent } from './expense-modal';
     @else {
       <div class="tbl-wrap collapse"><table class="tbl"><thead><tr><th>Date</th><th>Type</th><th>Event</th><th>Description</th><th class="num">Amount</th><th></th></tr></thead><tbody>
         @for (t of rows(); track t.id) {<tr><td>{{ t.occurredAt | date:'MMM d, y, h:mm a' }}</td><td><span class="ty" [class]="t.type">{{ t.type }}</span></td><td>{{ t.eventTitle || '—' }}</td>
-          <td>{{ t.description || '—' }}</td><td class="num amt" [class]="t.type">{{ sign(t) }}{{ t.amount | money:cur() }}</td>
+          <td>{{ t.description || '—' }}</td><td class="num amt" [class]="t.type">{{ sign(t) }}{{ t.amount | money:t.currency }}@if (t.currency !== cur()) {<div class="sub">≈ {{ t.baseAmount | money:cur() }}</div>}</td>
           <td class="num">@if (t.type==='EXPENSE') {<button class="icon-btn" aria-label="Delete expense" (click)="remove(t)"><dd-icon name="trash" [size]="18"/></button>}</td></tr>}
       </tbody></table></div>
-      <div class="mcards">@for (t of rows(); track t.id) {<div class="mcard"><div class="top"><span class="ty" [class]="t.type">{{ t.type }}</span><strong class="amt" [class]="t.type">{{ sign(t) }}{{ t.amount | money:cur() }}</strong></div>
+      <div class="mcards">@for (t of rows(); track t.id) {<div class="mcard"><div class="top"><span class="ty" [class]="t.type">{{ t.type }}</span><strong class="amt" [class]="t.type">{{ sign(t) }}{{ t.amount | money:t.currency }}@if (t.currency !== cur()) { <small>(≈ {{ t.baseAmount | money:cur() }})</small>}</strong></div>
         <div>{{ t.description || '—' }}</div><div class="sub">{{ t.eventTitle || 'General' }} · {{ t.occurredAt | date:'MMM d, y' }}</div>
         @if (t.type==='EXPENSE') {<button class="btn danger" (click)="remove(t)">Delete expense</button>}</div>}</div>
       <dd-pagination [page]="page()" [totalPages]="totalPages()" (pageChange)="page.set($event); loadTx()"/>
