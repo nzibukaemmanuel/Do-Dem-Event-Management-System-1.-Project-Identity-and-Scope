@@ -126,7 +126,7 @@ CREATE TABLE bookings (
     subtotal       NUMERIC(12, 2) NOT NULL CHECK (subtotal >= 0),
     fees           NUMERIC(12, 2) NOT NULL DEFAULT 0 CHECK (fees >= 0),
     total_amount   NUMERIC(12, 2) NOT NULL CHECK (total_amount >= 0),
-    currency       CHAR(3)        NOT NULL DEFAULT 'GHS',
+    currency       VARCHAR(3)      NOT NULL DEFAULT 'GHS',
     status         VARCHAR(20)    NOT NULL DEFAULT 'PENDING'
         CHECK (status IN ('PENDING','CONFIRMED','CANCELLED','EXPIRED','REFUNDED')),
     payment_status VARCHAR(25)    NOT NULL DEFAULT 'PENDING'
@@ -183,7 +183,7 @@ CREATE TABLE payments (
     idempotency_key  VARCHAR(120)   NOT NULL UNIQUE,
     amount           NUMERIC(12, 2) NOT NULL CHECK (amount >= 0),
     refunded_amount  NUMERIC(12, 2) NOT NULL DEFAULT 0 CHECK (refunded_amount >= 0),
-    currency         CHAR(3)        NOT NULL,
+    currency         VARCHAR(3)      NOT NULL,
     status           VARCHAR(25)    NOT NULL DEFAULT 'PENDING'
         CHECK (status IN ('PENDING','SUCCESSFUL','FAILED','REFUNDED','PARTIALLY_REFUNDED')),
     verified_at      TIMESTAMPTZ,

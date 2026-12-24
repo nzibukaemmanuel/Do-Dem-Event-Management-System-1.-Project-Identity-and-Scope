@@ -1,0 +1,38 @@
+package com.dodem.notifications;
+
+import com.dodem.messaging.Message;
+import com.dodem.messaging.MessageRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class NotificationService {
+    private final NotificationRepository notifications;
+    private final MessageRepository messages;
+    private final Mailer mailer;
+    private final SmsSender sms;
+
+    /**
+     * Notifies a registered user (bell + inbox) and/or an email address / phone.
+     * Delivery failures on external channels never break the business transaction.
+     */
+    @Transactional
+    public void notify(Long userId, String email, String phone, String type, String title, String body) {
+        if (userId != null) {
+            Notification n = new Notification();
+            n.setUserId(userId); n.setType(type); n.setTitle(title); n.setBody(body);
+            notifications.save(n);
+            Message m = new Message();
+            m.setRecipientId(userId); m.setSenderName("Do-Dem"); m.setSubject(title); m.setBody(body == null ? "" : body);
+            messages.save(m);
+        }
+        try { if (email != null && !email.isBlank()) mailer.send(email, title, body); }
+        catch (RuntimeException e) { log.warn("Email delivery failed: {}", e.getMessage()); }
+        try { if (phone != null && !phone.isBlank()) sms.send(phone, title); }
+        catch (RuntimeException e) { log.warn("SMS delivery failed: {}", e.getMessage()); }
+    }
+}

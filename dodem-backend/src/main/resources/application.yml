@@ -2,7 +2,7 @@ spring:
   application:
     name: dodem-backend
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/dodem}
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/dodem}
     username: ${DB_USERNAME:dodem}
     password: ${DB_PASSWORD:dodem}
   jpa:
@@ -24,7 +24,7 @@ spring:
       max-request-size: 10MB
 
 server:
-  port: 8080
+  port: ${SERVER_PORT:8090}
   error:
     include-message: always
     include-stacktrace: never
@@ -38,14 +38,19 @@ dodem:
     allowed-origins: ${CORS_ORIGINS:http://localhost:4200}
   booking:
     reservation-ttl: 15m
-    service-fee-percent: 0
-    tax-percent: 0
+    service-fee-percent: ${SERVICE_FEE_PERCENT:0}
+    tax-percent: ${TAX_PERCENT:0}
+    cancellation-cutoff: 24h     # attendees may self-cancel until this long before start
+    currency: ${CURRENCY:USD}
   storage:
     upload-dir: ${UPLOAD_DIR:./uploads}
   payments:
     # Providers are opt-in; none are assumed to be connected.
     default-provider: ${PAYMENT_PROVIDER:manual}
     webhook-secret: ${PAYMENT_WEBHOOK_SECRET:}
+    sandbox-enabled: ${PAYMENT_SANDBOX:true}   # simulated gateway; disable in production
+  seed:
+    enabled: ${SEED_DEMO_DATA:false}
 
 springdoc:
   swagger-ui:
