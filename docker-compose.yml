@@ -36,6 +36,13 @@ services:
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost}
       PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-sandbox}
       PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:-}
+      STORAGE_TYPE: ${STORAGE_TYPE:-local}
+      S3_BUCKET: ${S3_BUCKET:-dodem-uploads}
+      S3_REGION: ${S3_REGION:-us-east-1}
+      S3_ENDPOINT: ${S3_ENDPOINT:-}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-}
+      S3_PATH_STYLE: ${S3_PATH_STYLE:-false}
       SWAGGER_ENABLED: ${SWAGGER_ENABLED:-false}
       PAYMENT_SANDBOX: ${PAYMENT_SANDBOX:-true}
       SEED_DEMO_DATA: ${SEED_DEMO_DATA:-false}
@@ -98,9 +105,20 @@ services:
     ports: ["3000:3000"]
     restart: unless-stopped
 
+  # Optional S3-compatible object store for local testing of STORAGE_TYPE=s3:
+  #   STORAGE_TYPE=s3 S3_ENDPOINT=http://seaweedfs:8333 S3_ACCESS_KEY=dodem S3_SECRET_KEY=dodem-secret S3_PATH_STYLE=true \
+  #     docker compose --profile s3 up -d
+  seaweedfs:
+    image: chrislusf/seaweedfs:latest
+    profiles: ["s3"]
+    command: ["server", "-s3", "-dir=/data"]
+    volumes: [seaweed:/data]
+    restart: unless-stopped
+
 volumes:
   pgdata:
   uploads:
   backups:
   promdata:
+  seaweed:
   grafanadata:
