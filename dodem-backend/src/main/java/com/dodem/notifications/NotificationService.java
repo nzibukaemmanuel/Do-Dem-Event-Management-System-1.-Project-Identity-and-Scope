@@ -17,7 +17,7 @@ public class NotificationService {
     private final MessageRepository messages;
     private final Mailer mailer;
     private final SmsSender sms;
-    private final NotificationStream stream;
+    private final NotificationBus bus;
 
     /**
      * Notifies a registered user (bell + inbox) and/or an email address / phone.
@@ -44,8 +44,8 @@ public class NotificationService {
     private void pushAfterCommit(Long userId, Notification n) {
         if (TransactionSynchronizationManager.isSynchronizationActive()) {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-                @Override public void afterCommit() { stream.publish(userId, n); }
+                @Override public void afterCommit() { bus.publish(new NotificationStream.Event(userId, n.getId(), n.getType(), n.getTitle())); }
             });
-        } else stream.publish(userId, n);
+        } else bus.publish(new NotificationStream.Event(userId, n.getId(), n.getType(), n.getTitle()));
     }
 }

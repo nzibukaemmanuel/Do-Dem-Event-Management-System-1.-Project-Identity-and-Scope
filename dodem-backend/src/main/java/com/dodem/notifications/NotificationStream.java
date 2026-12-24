@@ -10,10 +10,13 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
-/** Holds the open server-sent-event connections of this instance, keyed by user id. */
+/** Holds this instance's open server-sent-event connections, keyed by user id. Cross-instance fan-out is {@link NotificationBus}. */
 @Slf4j
 @Component
 public class NotificationStream {
+    /** What travels over Redis and to the browser. */
+    public record Event(Long userId, Long id, String type, String title) {}
+
     static final long TIMEOUT_MS = 30 * 60 * 1000L;   // clients reconnect transparently
     private final Map<Long, List<SseEmitter>> emitters = new ConcurrentHashMap<>();
 
@@ -29,13 +32,13 @@ public class NotificationStream {
         return emitter;
     }
 
-    /** Pushes a "notification" event telling the user's open tabs to refresh their badge. */
-    public void publish(Long userId, Notification n) {
-        List<SseEmitter> list = emitters.get(userId);
+    /** Sends to this instance's connections of the event's user. */
+    public void deliver(Event ev) {
+        List<SseEmitter> list = emitters.get(ev.userId());
         if (list == null) return;
         for (SseEmitter e : list) {
-            try { e.send(SseEmitter.event().name("notification").data(Map.of("id", n.getId(), "type", n.getType(), "title", n.getTitle()))); }
-            catch (IOException | IllegalStateException ex) { remove(userId, e); }
+            try { e.send(SseEmitter.event().name("notification").data(Map.of("id", ev.id(), "type", ev.type(), "title", ev.title()))); }
+            catch (IOException | IllegalStateException ex) { remove(ev.userId(), e); }
         }
     }
 
