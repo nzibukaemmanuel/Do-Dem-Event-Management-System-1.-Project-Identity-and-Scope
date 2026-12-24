@@ -31,6 +31,12 @@ server:
     include-stacktrace: never
 
 dodem:
+  # Real payment gateways: each one is offered to customers only when its credentials are set.
+  gateways:
+    public-url: ${PUBLIC_URL:http://localhost}
+    momo: { base-url: "${MOMO_BASE_URL:https://sandbox.momodeveloper.mtn.com}", subscription-key: "${MOMO_SUBSCRIPTION_KEY:}", api-user: "${MOMO_API_USER:}", api-key: "${MOMO_API_KEY:}", target-environment: "${MOMO_TARGET_ENV:sandbox}" }
+    airtel: { base-url: "${AIRTEL_BASE_URL:https://openapiuat.airtel.africa}", client-id: "${AIRTEL_CLIENT_ID:}", client-secret: "${AIRTEL_CLIENT_SECRET:}", country: "${AIRTEL_COUNTRY:GH}" }
+    stripe: { base-url: "${STRIPE_BASE_URL:https://api.stripe.com}", secret-key: "${STRIPE_SECRET_KEY:}" }
   security:
     # MUST be overridden in every non-dev environment (min 32 bytes).
     jwt-secret: ${JWT_SECRET:dev-only-secret-change-me-dev-only-secret-change-me}

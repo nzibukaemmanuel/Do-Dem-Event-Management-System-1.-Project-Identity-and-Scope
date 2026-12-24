@@ -17,7 +17,7 @@ jobs:
           java-version: 21
           cache: maven
       - name: Unit and integration tests (Testcontainers)
-        run: ./mvnw -B test -Dtest='JwtServiceTest,BookingFlowIT,DodemBackendApplicationTests'
+        run: ./mvnw -B test -Dtest='JwtServiceTest,BookingFlowIT,DodemBackendApplicationTests,RateLimitFilterTest,CorsOriginsTest,AuditServiceTest,GlobalExceptionHandlerTest,ImageValidatorTest,LocalFileStoreTest,MtnMomoProviderTest,AirtelMoneyProviderTest,CardProviderTest'
   frontend:
     runs-on: ubuntu-latest
     defaults:

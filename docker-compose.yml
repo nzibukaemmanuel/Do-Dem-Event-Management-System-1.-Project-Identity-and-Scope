@@ -47,6 +47,17 @@ services:
       RATE_LIMIT_BOOKING: ${RATE_LIMIT_BOOKING:-30}
       SWAGGER_ENABLED: ${SWAGGER_ENABLED:-false}
       PAYMENT_SANDBOX: ${PAYMENT_SANDBOX:-true}
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost}
+      MOMO_SUBSCRIPTION_KEY: ${MOMO_SUBSCRIPTION_KEY:-}
+      MOMO_API_USER: ${MOMO_API_USER:-}
+      MOMO_API_KEY: ${MOMO_API_KEY:-}
+      MOMO_BASE_URL: ${MOMO_BASE_URL:-https://sandbox.momodeveloper.mtn.com}
+      MOMO_TARGET_ENV: ${MOMO_TARGET_ENV:-sandbox}
+      AIRTEL_CLIENT_ID: ${AIRTEL_CLIENT_ID:-}
+      AIRTEL_CLIENT_SECRET: ${AIRTEL_CLIENT_SECRET:-}
+      AIRTEL_BASE_URL: ${AIRTEL_BASE_URL:-https://openapiuat.airtel.africa}
+      AIRTEL_COUNTRY: ${AIRTEL_COUNTRY:-GH}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
       SEED_DEMO_DATA: ${SEED_DEMO_DATA:-false}
       UPLOAD_DIR: /data/uploads
     volumes: [uploads:/data/uploads]
