@@ -211,13 +211,19 @@ export class CalendarComponent implements OnInit {
       const e = Math.min(it.endAt ? wallClock(it.endAt, it.timezone).getTime() : s + 3600_000, de);
       return { it, s, e: Math.max(e, s + 30 * 60_000) };
     }).sort((x, y) => x.s - y.s);
-    const laneEnds: number[] = []; const out = list.map(p => {
+    // Overlapping items form a cluster and share that cluster's width; an item with nothing beside it uses the full width.
+    const out: { it: CalendarItem; s: number; e: number; lane: number; lanes: number }[] = [];
+    let cluster: typeof out = [], laneEnds: number[] = [], clusterEnd = -Infinity;
+    const close = () => { const n = Math.max(1, laneEnds.length); cluster.forEach(c => c.lanes = n); out.push(...cluster); cluster = []; laneEnds = []; };
+    for (const p of list) {
+      if (p.s >= clusterEnd) close();
       let lane = laneEnds.findIndex(end => end <= p.s); if (lane < 0) { lane = laneEnds.length; laneEnds.push(0); }
-      laneEnds[lane] = p.e; return { ...p, lane };
-    });
-    const lanes = Math.max(1, laneEnds.length);
+      laneEnds[lane] = p.e; clusterEnd = Math.max(clusterEnd, p.e);
+      cluster.push({ ...p, lane, lanes: 1 });
+    }
+    close();
     return out.map(p => ({ it: p.it, top: ((p.s - ds) / 3600_000) * 48, height: Math.max(20, ((p.e - p.s) / 3600_000) * 48 - 2),
-      left: (p.lane / lanes) * 100, width: 100 / lanes }));
+      left: (p.lane / p.lanes) * 100, width: 100 / p.lanes }));
   }
 
   ngOnInit() { this.load(); }
