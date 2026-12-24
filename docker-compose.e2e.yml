@@ -1,11 +1,16 @@
-# Overrides for automated browser test runs only: sign-in and booking limits are raised because the suite
-# authenticates dozens of times a minute from one IP. Never use this file in production.
-#   docker compose -f docker-compose.yml -f docker-compose.e2e.yml up -d --build
+# Overrides for automated browser test runs only. Never use this file in production.
+#   scripts/e2e-up.sh            (creates a fresh, seeded `dodem_e2e` database, then starts the stack against it)
+#
+# - sign-in and booking limits are raised because the suite authenticates dozens of times a minute from one IP
+# - the backend uses its own database, so test records (events, bookings, uploads, rates) never reach the demo data
 services:
   backend:
     environment:
+      DB_URL: jdbc:postgresql://postgres:5432/dodem_e2e
+      SEED_DEMO_DATA: "true"
       RATE_LIMIT_AUTH: "5000"
       RATE_LIMIT_BOOKING: "5000"
+      LOGIN_MAX_ATTEMPTS: "1000"
   frontend:
     environment:
       NGINX_AUTH_RATE: 6000r/m
