@@ -1,4 +1,4 @@
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import { CurrencyPipe } from '@angular/common';
 import { Component, computed, effect, input, output, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ConfirmService } from '../../core/services/confirm.service';
@@ -6,6 +6,7 @@ import { ToastService } from '../../core/services/toast.service';
 import { inject } from '@angular/core';
 import { IconComponent } from './icon';
 import { EventDto } from '../../core/models/api.models';
+import { ZonedDatePipe } from '../pipes/zoned-date.pipe';
 
 /** Colored pill for any status value (booking, payment, event lifecycle, ticket...). */
 @Component({
@@ -125,20 +126,20 @@ export class OverlaysComponent { toast = inject(ToastService); confirm = inject(
 /** Event card used by the dashboard "All Events" grid and the public discovery page. */
 @Component({
   selector: 'dd-event-card',
-  imports: [RouterLink, DatePipe, CurrencyPipe, IconComponent],
+  imports: [RouterLink, ZonedDatePipe, CurrencyPipe, IconComponent],
   template: `<a class="c" [routerLink]="link()">
     <div class="img" [style.background-image]="event().bannerUrl ? 'url(' + event().bannerUrl + ')' : 'none'"><span class="cat">{{ event().categoryName }}</span>
       @if (event().lifecycle==='CANCELLED') {<span class="cx">Cancelled</span>}</div>
     <div class="b"><h4>{{ event().title }}</h4>
       <p class="m"><dd-icon name="pin" [size]="14"/>{{ event().location || 'Location to be announced' }}</p>
-      <p class="m"><dd-icon name="calendar" [size]="14"/>{{ event().startAt | date:'MMM d, y · h:mm a':event().timezone }}</p>
+      <p class="m"><dd-icon name="calendar" [size]="14"/>{{ event().startAt | zdate:'MMM d, y · h:mm a':event().timezone }}</p>
       @if (showPrice() && event().minPrice != null) {<p class="p">From {{ event().minPrice === 0 ? 'Free' : (event().minPrice! | currency:(event().currency || currency()):'symbol':'1.0-2') }}</p>}
     </div></a>`,
   styles: [`.c{display:block;background:#fff;border-radius:16px;overflow:hidden;box-shadow:var(--dd-shadow);transition:transform .15s,box-shadow .15s}
     .c:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(23,24,45,.1)}
     .img{height:150px;background:linear-gradient(135deg,#f47b32,#17182d) center/cover;position:relative}
     .cat{position:absolute;left:10px;top:10px;background:#fff;border-radius:8px;padding:3px 10px;font-size:12px;font-weight:600}
-    .cx{position:absolute;right:10px;top:10px;background:var(--dd-danger);color:#fff;border-radius:8px;padding:3px 10px;font-size:12px;font-weight:600}
+    .cx{position:absolute;right:10px;top:10px;background:var(--dd-danger-text);color:#fff;border-radius:8px;padding:3px 10px;font-size:12px;font-weight:600}
     .b{padding:14px 16px 16px}h4{font-size:15px;margin-bottom:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
     .m{display:flex;gap:6px;align-items:center;color:var(--dd-text-muted);font-size:12.5px;margin:3px 0}.p{margin-top:8px;font-weight:700;color:var(--dd-primary-text)}`],
 })
