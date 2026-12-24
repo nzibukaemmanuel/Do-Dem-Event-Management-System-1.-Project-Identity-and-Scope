@@ -99,11 +99,38 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-dodem}
       BACKUP_INTERVAL_HOURS: ${BACKUP_INTERVAL_HOURS:-24}
       BACKUP_KEEP: ${BACKUP_KEEP:-14}
+      # optional off-host copy to any S3-compatible bucket (AWS S3, MinIO, Backblaze B2, ...)
+      BACKUP_S3_BUCKET: ${BACKUP_S3_BUCKET:-}
+      BACKUP_S3_PREFIX: ${BACKUP_S3_PREFIX:-dodem}
+      BACKUP_S3_ENDPOINT: ${BACKUP_S3_ENDPOINT:-}
+      BACKUP_S3_REGION: ${BACKUP_S3_REGION:-us-east-1}
+      AWS_ACCESS_KEY_ID: ${BACKUP_S3_ACCESS_KEY:-}
+      AWS_SECRET_ACCESS_KEY: ${BACKUP_S3_SECRET_KEY:-}
     volumes:
       - ./scripts/backup-loop.sh:/backup-loop.sh:ro
       - backups:/backups
       - uploads:/uploads:ro
     entrypoint: ["/bin/sh", "/backup-loop.sh"]
+    restart: unless-stopped
+
+  # Alert delivery:  ALERT_RECEIVER=slack|email|webhook docker compose --profile monitoring --profile alerting up -d
+  alertmanager:
+    image: prom/alertmanager:v0.28.1
+    profiles: ["alerting"]
+    command: ["--config.file=/etc/alertmanager/${ALERT_RECEIVER:-webhook}.yml", "--config.expand-envvars", "--storage.path=/alertmanager"]
+    environment:
+      ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL:-http://localhost/unset}
+      ALERT_SLACK_WEBHOOK_URL: ${ALERT_SLACK_WEBHOOK_URL:-http://localhost/unset}
+      ALERT_SLACK_CHANNEL: ${ALERT_SLACK_CHANNEL:-#alerts}
+      ALERT_SMTP_HOST: ${ALERT_SMTP_HOST:-localhost:25}
+      ALERT_EMAIL_FROM: ${ALERT_EMAIL_FROM:-alerts@localhost}
+      ALERT_SMTP_USER: ${ALERT_SMTP_USER:-}
+      ALERT_SMTP_PASSWORD: ${ALERT_SMTP_PASSWORD:-}
+      ALERT_EMAIL_TO: ${ALERT_EMAIL_TO:-alerts@localhost}
+    volumes:
+      - ./monitoring/alertmanager:/etc/alertmanager:ro
+      - alertdata:/alertmanager
+    ports: ["9093:9093"]
     restart: unless-stopped
 
   # Optional monitoring:  docker compose --profile monitoring up -d   (Prometheus :9091, Grafana :3000)
@@ -143,6 +170,7 @@ services:
     restart: unless-stopped
 
 volumes:
+  alertdata:
   pgdata:
   uploads:
   backups:

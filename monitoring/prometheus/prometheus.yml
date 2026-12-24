@@ -2,6 +2,11 @@ global:
   scrape_interval: 15s
   evaluation_interval: 15s
 
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]   # only present with the `alerting` profile; Prometheus still works without it
+
 rule_files:
   - /etc/prometheus/alerts.yml
 
