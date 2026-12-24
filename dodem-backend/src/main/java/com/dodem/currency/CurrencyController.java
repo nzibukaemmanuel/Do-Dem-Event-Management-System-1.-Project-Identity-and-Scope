@@ -1,0 +1,41 @@
+package com.dodem.currency;
+
+import com.dodem.security.CurrentUser;
+import jakarta.validation.constraints.NotNull;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/currencies")
+@RequiredArgsConstructor
+public class CurrencyController {
+    public record RateDto(String currency, BigDecimal rateToBase, Instant updatedAt) {}
+    public record Overview(String base, List<RateDto> rates) {}
+    public record RateRequest(@NotNull BigDecimal rateToBase) {}
+
+    private final CurrencyService currencies;
+
+    /** Everyone signed in can read the rates; organizers need them to pick an event currency. */
+    @GetMapping
+    public Overview overview() {
+        return new Overview(currencies.base(), currencies.all().stream().map(CurrencyController::dto).toList());
+    }
+
+    @PutMapping("/{code}") @PreAuthorize("hasRole('ADMIN')")
+    public RateDto set(@PathVariable String code, @RequestBody RateRequest r) {
+        return dto(currencies.setRate(code, r.rateToBase(), CurrentUser.require().id()));
+    }
+
+    @DeleteMapping("/{code}") @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> remove(@PathVariable String code) {
+        currencies.remove(code);
+        return ResponseEntity.noContent().build();
+    }
+
+    private static RateDto dto(ExchangeRate r) { return new RateDto(r.getCurrency(), r.getRateToBase(), r.getUpdatedAt()); }
+}
