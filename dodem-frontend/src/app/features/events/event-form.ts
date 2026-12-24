@@ -164,7 +164,7 @@ export class EventFormComponent implements OnInit {
     country: [''], capacity: this.fb.control<number | null>(null),
   });
 
-  currencies = signal<CurrencyOverview>({ base: '', rates: [] });
+  currencies = signal<CurrencyOverview>({ base: '', rates: [], feedEnabled: false });
   zones = (() => { const z = allZones(); const b = browserZone(); return z.includes(b) ? z : [b, ...z]; })();
   ngOnInit() {
     this.api.get<CurrencyOverview>('/currencies').subscribe({ next: c => this.currencies.set(c), error: () => undefined });

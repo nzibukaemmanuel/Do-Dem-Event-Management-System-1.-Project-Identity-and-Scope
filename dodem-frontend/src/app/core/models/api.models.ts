@@ -33,8 +33,8 @@ export interface EventRequest {
   startAt: string; endAt: string; capacity: number; salesStartAt?: string | null; salesEndAt?: string | null;
   cancellationPolicy?: string; bannerUrl?: string; featured?: boolean; timezone?: string; currency?: string;
 }
-export interface ExchangeRate { currency: string; rateToBase: number; updatedAt: string; }
-export interface CurrencyOverview { base: string; rates: ExchangeRate[]; }
+export interface ExchangeRate { currency: string; rateToBase: number; updatedAt: string; autoUpdate: boolean; source: string; }
+export interface CurrencyOverview { base: string; rates: ExchangeRate[]; feedEnabled: boolean; }
 export interface StaffMember { userId: number; email: string; fullName: string; }
 export interface Activity { id: number; eventId: number; title: string; description?: string; startsAt: string; endsAt?: string; }
 
