@@ -83,13 +83,13 @@ public class GalleryController {
         return mapper.detail(e);
     }
 
-    /** Public, read-only. File names are random UUIDs; paths are confined to the upload directory. */
+    /** Public, read-only. File names are random UUIDs; the store rejects anything that is not a plain file name. */
     @GetMapping("/api/files/{name:.+}")
-    public ResponseEntity<Resource> file(@PathVariable String name) throws java.io.IOException {
-        Path p = storage.resolve(name);
-        String type = Files.probeContentType(p);
-        MediaType mt = name.endsWith(".webp") ? MediaType.parseMediaType("image/webp") : type == null ? MediaType.APPLICATION_OCTET_STREAM : MediaType.parseMediaType(type);
-        return ResponseEntity.ok().contentType(mt).header("X-Content-Type-Options", "nosniff")
-            .cacheControl(CacheControl.maxAge(java.time.Duration.ofDays(7)).cachePublic()).body(new FileSystemResource(p));
+    public ResponseEntity<org.springframework.core.io.InputStreamResource> file(@PathVariable String name) {
+        FileStore.StoredFile f = storage.open(name);
+        return ResponseEntity.ok().contentType(MediaType.parseMediaType(f.contentType())).contentLength(f.length())
+            .header("X-Content-Type-Options", "nosniff")
+            .cacheControl(CacheControl.maxAge(java.time.Duration.ofDays(7)).cachePublic())
+            .body(new org.springframework.core.io.InputStreamResource(f.content()));
     }
 }

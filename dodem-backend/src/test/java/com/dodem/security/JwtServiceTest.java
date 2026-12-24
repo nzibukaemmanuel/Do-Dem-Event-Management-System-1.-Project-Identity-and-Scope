@@ -13,7 +13,7 @@ class JwtServiceTest {
     private static AppProperties props(String secret, Duration ttl) {
         return new AppProperties(new AppProperties.Security(secret, ttl, Duration.ofDays(7), "http://localhost", new AppProperties.RateLimit(false, 20, 30)),
             new AppProperties.Booking(Duration.ofMinutes(15), BigDecimal.ZERO, BigDecimal.ZERO, Duration.ofHours(24), "USD"),
-            new AppProperties.Storage("./uploads"), new AppProperties.Payments("sandbox", "", true), new AppProperties.Seed(false));
+            new AppProperties.Storage("./uploads", "local", null), new AppProperties.Payments("sandbox", "", true), new AppProperties.Seed(false));
     }
     private static final String SECRET = "0123456789-0123456789-0123456789-0123";
 
