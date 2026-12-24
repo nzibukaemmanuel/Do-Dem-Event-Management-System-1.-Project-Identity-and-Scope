@@ -8,7 +8,7 @@ import { errorMessage } from '../../core/services/error.util';
 import { ToastService } from '../../core/services/toast.service';
 import { IconComponent } from '../../shared/components/icon';
 import { EmptyStateComponent, LoadingComponent } from '../../shared/components/ui';
-import { fromLocalInput, toLocalInput } from './event-helpers';
+import { fromZonedInput, toZonedInput } from './event-helpers';
 
 function endAfter(g: AbstractControl): ValidationErrors | null {
   const s = g.get('startsAt')?.value, e = g.get('endsAt')?.value;
@@ -46,7 +46,7 @@ function endAfter(g: AbstractControl): ValidationErrors | null {
   @else {
     <ul class="list">
       @for (a of items(); track a.id) {
-        <li><div class="when"><strong>{{ a.startsAt | date:'MMM d' }}</strong><span>{{ a.startsAt | date:'h:mm a' }}{{ a.endsAt ? ' - ' + (a.endsAt | date:'h:mm a') : '' }}</span></div>
+        <li><div class="when"><strong>{{ a.startsAt | date:'MMM d':timezone() }}</strong><span>{{ a.startsAt | date:'h:mm a':timezone() }}{{ a.endsAt ? ' - ' + (a.endsAt | date:'h:mm a z':timezone()) : '' }}</span></div>
           <div class="what"><strong>{{ a.title }}</strong>@if (a.description) {<small>{{ a.description }}</small>}</div>
           <span class="btns"><button type="button" class="ib" (click)="edit(a)" aria-label="Edit activity"><dd-icon name="edit" [size]="16"/></button>
             <button type="button" class="ib del" (click)="remove(a)" aria-label="Delete activity"><dd-icon name="trash" [size]="16"/></button></span></li>
@@ -75,6 +75,8 @@ export class ActivitiesComponent implements OnInit {
   uid = 'act' + ++ActivitiesComponent.n;
 
   eventId = input.required<number>();
+  /** IANA zone of the event; activity times are entered and shown in it. */
+  timezone = input('UTC');
   /** Suggested start (ISO) for new activities, e.g. the event start. */
   defaultStart = input<string | undefined>();
   changed = output<void>();
@@ -99,17 +101,17 @@ export class ActivitiesComponent implements OnInit {
   }
   reset() {
     this.editing.set(null); this.tried.set(false); this.formError.set('');
-    this.form.reset({ title: '', description: '', startsAt: toLocalInput(this.defaultStart()), endsAt: '' });
+    this.form.reset({ title: '', description: '', startsAt: toZonedInput(this.defaultStart(), this.timezone()), endsAt: '' });
   }
   edit(a: Activity) {
     this.editing.set(a); this.tried.set(false); this.formError.set('');
-    this.form.reset({ title: a.title, description: a.description ?? '', startsAt: toLocalInput(a.startsAt), endsAt: toLocalInput(a.endsAt) });
+    this.form.reset({ title: a.title, description: a.description ?? '', startsAt: toZonedInput(a.startsAt, this.timezone()), endsAt: toZonedInput(a.endsAt, this.timezone()) });
   }
   save() {
     this.tried.set(true); this.formError.set('');
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
     const v = this.form.getRawValue();
-    const body = { title: v.title!.trim(), description: v.description || undefined, startsAt: fromLocalInput(v.startsAt), endsAt: fromLocalInput(v.endsAt) };
+    const body = { title: v.title!.trim(), description: v.description || undefined, startsAt: fromZonedInput(v.startsAt, this.timezone()), endsAt: fromZonedInput(v.endsAt, this.timezone()) };
     const a = this.editing();
     this.saving.set(true);
     const req = a ? this.api.put<Activity>(`/events/${this.eventId()}/activities/${a.id}`, body) : this.api.post<Activity>(`/events/${this.eventId()}/activities`, body);

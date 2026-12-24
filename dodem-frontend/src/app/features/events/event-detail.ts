@@ -80,7 +80,7 @@ type Tab = 'overview' | 'tickets' | 'attendees' | 'staff' | 'schedule';
         @case ('tickets') {<dd-ticket-types [eventId]="e.id" [timezone]="e.timezone" (changed)="refreshStats()"/>}
         @case ('attendees') {<dd-event-attendees [eventId]="e.id"/>}
         @case ('staff') {<dd-event-staff [eventId]="e.id"/>}
-        @case ('schedule') {<dd-activities [eventId]="e.id" [defaultStart]="e.startAt"/>}
+        @case ('schedule') {<dd-activities [eventId]="e.id" [timezone]="e.timezone" [defaultStart]="e.startAt"/>}
       }
     </section>
 

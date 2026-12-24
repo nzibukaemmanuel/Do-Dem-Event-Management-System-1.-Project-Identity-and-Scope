@@ -108,7 +108,7 @@ const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), 
           }
         </div>
         <hr/>
-        <dd-activities [eventId]="it.eventId" [defaultStart]="it.startAt" (changed)="load()"/>
+        <dd-activities [eventId]="it.eventId" [timezone]="ev()?.timezone ?? 'UTC'" [defaultStart]="it.startAt" (changed)="load()"/>
       </div>
     }
   </dd-modal>`,
