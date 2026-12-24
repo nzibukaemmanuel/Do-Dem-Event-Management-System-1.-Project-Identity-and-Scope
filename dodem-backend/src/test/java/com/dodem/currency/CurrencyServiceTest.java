@@ -54,10 +54,10 @@ class CurrencyServiceTest {
     @Test void settingARateValidatesInput() {
         when(repo.findById(ArgumentMatchers.anyString())).thenReturn(Optional.empty());
         when(repo.save(ArgumentMatchers.any(ExchangeRate.class))).thenAnswer(i -> i.getArgument(0));
-        assertThatThrownBy(() -> service.setRate("GHS", BigDecimal.ONE, 1L)).hasMessageContaining("base currency");
-        assertThatThrownBy(() -> service.setRate("USD", BigDecimal.ZERO, 1L)).hasMessageContaining("greater than zero");
-        assertThatThrownBy(() -> service.setRate("USD", null, 1L)).isInstanceOf(ApiException.class);
-        var saved = service.setRate("usd", new BigDecimal("15.123456789"), 7L);
+        assertThatThrownBy(() -> service.setRate("GHS", BigDecimal.ONE, 1L, null)).hasMessageContaining("base currency");
+        assertThatThrownBy(() -> service.setRate("USD", BigDecimal.ZERO, 1L, null)).hasMessageContaining("greater than zero");
+        assertThatThrownBy(() -> service.setRate("USD", null, 1L, null)).isInstanceOf(ApiException.class);
+        var saved = service.setRate("usd", new BigDecimal("15.123456789"), 7L, null);
         assertThat(saved.getCurrency()).isEqualTo("USD");
         assertThat(saved.getRateToBase()).isEqualByComparingTo("15.12345679");
         assertThat(saved.getUpdatedBy()).isEqualTo(7L);

@@ -46,13 +46,14 @@ public class CurrencyService {
     public List<ExchangeRate> all() { return rates.findAll().stream().sorted(java.util.Comparator.comparing(ExchangeRate::getCurrency)).toList(); }
 
     @Transactional
-    public ExchangeRate setRate(String code, BigDecimal rate, Long userId) {
+    public ExchangeRate setRate(String code, BigDecimal rate, Long userId, Boolean autoUpdate) {
         String c = normalize(code);
         if (c == null) throw ApiException.badRequest("Currency is required");
         if (c.equals(base())) throw ApiException.badRequest(c + " is the base currency; its rate is always 1");
         if (rate == null || rate.signum() <= 0) throw ApiException.badRequest("Rate must be greater than zero");
         ExchangeRate r = rates.findById(c).orElseGet(() -> { var n = new ExchangeRate(); n.setCurrency(c); return n; });
-        r.setRateToBase(rate.setScale(8, RoundingMode.HALF_UP)); r.setUpdatedAt(java.time.Instant.now()); r.setUpdatedBy(userId);
+        r.setRateToBase(rate.setScale(8, RoundingMode.HALF_UP)); r.setUpdatedAt(java.time.Instant.now()); r.setUpdatedBy(userId); r.setSource("MANUAL");
+        if (autoUpdate != null) r.setAutoUpdate(autoUpdate);
         return rates.save(r);
     }
 

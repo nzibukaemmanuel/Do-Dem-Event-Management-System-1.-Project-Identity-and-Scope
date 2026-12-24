@@ -14,4 +14,6 @@ public class ExchangeRate {
     @Column(name = "rate_to_base", nullable = false, precision = 18, scale = 8) private BigDecimal rateToBase;
     @Column(name = "updated_at", nullable = false) private Instant updatedAt = Instant.now();
     @Column(name = "updated_by") private Long updatedBy;
+    @Column(name = "auto_update", nullable = false) private boolean autoUpdate;
+    @Column(nullable = false, length = 10) private String source = "MANUAL";
 }

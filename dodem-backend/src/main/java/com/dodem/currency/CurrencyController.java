@@ -14,22 +14,27 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/currencies")
 @RequiredArgsConstructor
 public class CurrencyController {
-    public record RateDto(String currency, BigDecimal rateToBase, Instant updatedAt) {}
-    public record Overview(String base, List<RateDto> rates) {}
-    public record RateRequest(@NotNull BigDecimal rateToBase) {}
+    public record RateDto(String currency, BigDecimal rateToBase, Instant updatedAt, boolean autoUpdate, String source) {}
+    public record Overview(String base, List<RateDto> rates, boolean feedEnabled) {}
+    public record RateRequest(@NotNull BigDecimal rateToBase, Boolean autoUpdate) {}
 
     private final CurrencyService currencies;
+    private final RateFeed feed;
 
     /** Everyone signed in can read the rates; organizers need them to pick an event currency. */
     @GetMapping
     public Overview overview() {
-        return new Overview(currencies.base(), currencies.all().stream().map(CurrencyController::dto).toList());
+        return new Overview(currencies.base(), currencies.all().stream().map(CurrencyController::dto).toList(), feed.enabled());
     }
 
     @PutMapping("/{code}") @PreAuthorize("hasRole('ADMIN')")
     public RateDto set(@PathVariable String code, @RequestBody RateRequest r) {
-        return dto(currencies.setRate(code, r.rateToBase(), CurrentUser.require().id()));
+        return dto(currencies.setRate(code, r.rateToBase(), CurrentUser.require().id(), r.autoUpdate()));
     }
+
+    /** Runs the feed now (admin). Only currencies switched to automatic are touched. */
+    @PostMapping("/refresh") @PreAuthorize("hasRole('ADMIN')")
+    public RateFeed.Result refresh() { return feed.refresh(); }
 
     @DeleteMapping("/{code}") @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> remove(@PathVariable String code) {
@@ -37,5 +42,5 @@ public class CurrencyController {
         return ResponseEntity.noContent().build();
     }
 
-    private static RateDto dto(ExchangeRate r) { return new RateDto(r.getCurrency(), r.getRateToBase(), r.getUpdatedAt()); }
+    private static RateDto dto(ExchangeRate r) { return new RateDto(r.getCurrency(), r.getRateToBase(), r.getUpdatedAt(), r.isAutoUpdate(), r.getSource()); }
 }
