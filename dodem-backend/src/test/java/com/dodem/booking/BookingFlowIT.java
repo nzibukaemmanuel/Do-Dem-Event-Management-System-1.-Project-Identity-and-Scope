@@ -130,6 +130,31 @@ class BookingFlowIT {
     }
 
     @Test
+    void foreignCurrencyBookingFreezesItsRateAndReportsInBaseCurrency() {
+        jdbc.update("insert into exchange_rates(currency, rate_to_base) values ('EUR', 2.5) on conflict (currency) do update set rate_to_base = 2.5");
+        event.setCurrency("EUR"); events.save(event);
+        BookingDto b = bookingService.create(req(1, "eur@t.test"), null);
+        assertThat(b.currency()).isEqualTo("EUR");
+        var init = payments.initiate(b.reference(), "eur@t.test", "sandbox", "CARD", null, null);
+        sandbox.complete(init.providerRef(), true);
+        payments.verify(b.reference(), "eur@t.test");
+
+        // an admin changing the rate afterwards must not rewrite what was already booked
+        jdbc.update("update exchange_rates set rate_to_base = 9 where currency = 'EUR'");
+        var row = jdbc.queryForMap("select ft.currency, ft.exchange_rate, ft.amount from financial_transactions ft join payments p on p.id = ft.payment_id join bookings bk on bk.id = p.booking_id where bk.reference = ?", b.reference());
+        assertThat(row.get("currency")).isEqualTo("EUR");
+        assertThat((BigDecimal) row.get("exchange_rate")).isEqualByComparingTo("2.5");
+        assertThat(bookings.findByReference(b.reference()).orElseThrow().getExchangeRate()).isEqualByComparingTo("2.5");
+    }
+
+    @Test
+    void currencyWithoutAnExchangeRateCannotBeSold() {
+        jdbc.update("delete from exchange_rates where currency = 'JPY'");
+        event.setCurrency("JPY"); events.save(event);
+        assertThatThrownBy(() -> bookingService.create(req(1, "jpy@t.test"), null)).isInstanceOf(ApiException.class).hasMessageContaining("exchange rate");
+    }
+
+    @Test
     void failedPaymentCreatesNoTicketsAndCanBeRetried() {
         BookingDto b = bookingService.create(req(1, "fail@t.test"), null);
         var init = payments.initiate(b.reference(), "fail@t.test", "sandbox", "CARD", null, null);
