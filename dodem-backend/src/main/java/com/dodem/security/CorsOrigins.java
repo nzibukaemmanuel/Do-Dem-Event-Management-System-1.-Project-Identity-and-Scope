@@ -18,7 +18,7 @@ public final class CorsOrigins {
         try {
             URI u = URI.create(o);
             boolean ok = ("http".equals(u.getScheme()) || "https".equals(u.getScheme())) && u.getHost() != null
-                && (u.getPath() == null || u.getPath().isEmpty()) && u.getQuery() == null;
+                && (u.getPath() == null || u.getPath().isEmpty() || u.getPath().equals("/")) && u.getQuery() == null;
             if (!ok) throw new IllegalArgumentException();
             return o.endsWith("/") ? o.substring(0, o.length() - 1) : o;
         } catch (IllegalArgumentException e) {
