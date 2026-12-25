@@ -59,10 +59,10 @@ const MAX = 5 * 1024 * 1024;
       <button class="nav r" aria-label="Next" (click)="step(1); $event.stopPropagation()"><dd-icon name="chevronRight" [size]="28"/></button>
     </div>}`,
   styles: [PAGE_CSS, `.up{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:16px}.wide{grid-column:1/-1}.end{justify-content:flex-end}
-    .bar{height:8px;background:#eee;border-radius:8px;overflow:hidden}.bar span{display:block;height:100%;background:var(--dd-primary);transition:width .2s}
+    .bar{height:8px;background:var(--dd-border);border-radius:8px;overflow:hidden}.bar span{display:block;height:100%;background:var(--dd-primary);transition:width .2s}
     .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px}
-    .tile{margin:0;position:relative;background:#fff;border-radius:16px;overflow:hidden;box-shadow:var(--dd-shadow)}
-    .thumb{display:block;border:0;padding:0;width:100%;aspect-ratio:4/3;background:#eee}.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+    .tile{margin:0;position:relative;background:var(--dd-surface);border-radius:16px;overflow:hidden;box-shadow:var(--dd-shadow)}
+    .thumb{display:block;border:0;padding:0;width:100%;aspect-ratio:4/3;background:var(--dd-border)}.thumb img{width:100%;height:100%;object-fit:cover;display:block}
     figcaption{padding:10px 12px;display:flex;flex-direction:column}.cap{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .del{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:var(--dd-danger-text);display:grid;place-items:center}
     .lb{position:fixed;inset:0;background:rgba(10,10,20,.92);z-index:1200;display:flex;align-items:center;justify-content:center;padding:16px}

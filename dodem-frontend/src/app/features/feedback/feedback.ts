@@ -52,7 +52,7 @@ import { StarsComponent } from './stars';
   styles: [PAGE_CSS, `.sumrow{display:grid;grid-template-columns:minmax(200px,260px) 1fr;gap:16px;margin-bottom:16px}.overall{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
     .big{font-size:44px;font-weight:700;color:var(--dd-primary-text);line-height:1}.pe{display:flex;align-items:center;gap:12px;padding:6px 0;flex-wrap:wrap}.pe .t{flex:1 1 160px;min-width:0;font-weight:500}
     .list{display:grid;gap:14px}.fb{display:flex;flex-direction:column;gap:10px}.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.cm{margin:0;overflow-wrap:anywhere}
-    .resp{background:#fff7f0;border-left:3px solid var(--dd-primary);border-radius:8px;padding:10px 14px}.resp p{margin:4px 0 0;overflow-wrap:anywhere}.end{justify-content:flex-end;margin-top:14px}
+    .resp{background:var(--dd-tint);border-left:3px solid var(--dd-primary);border-radius:8px;padding:10px 14px}.resp p{margin:4px 0 0;overflow-wrap:anywhere}.end{justify-content:flex-end;margin-top:14px}
     @media (max-width:720px){.sumrow{grid-template-columns:1fr}}`],
 })
 export class FeedbackComponent {

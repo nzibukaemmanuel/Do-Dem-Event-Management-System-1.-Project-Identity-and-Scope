@@ -17,9 +17,9 @@ import { BadgeComponent, QrComponent } from '../../shared/components/ui';
         <code>{{ t.code }}</code><dd-badge [value]="t.status"/></div>
     </article>}</div>`,
   styles: [`.tickets{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
-    .tk{display:flex;gap:14px;align-items:center;border:2px dashed var(--dd-border);border-radius:14px;padding:12px;background:#fff;break-inside:avoid}
+    .tk{display:flex;gap:14px;align-items:center;border:2px dashed var(--dd-border);border-radius:14px;padding:12px;background:var(--dd-surface);break-inside:avoid}
     .tk.dim{opacity:.55}.i{display:flex;flex-direction:column;gap:3px;min-width:0;align-items:flex-start}small{color:var(--dd-text-muted)}
-    code{font-size:12px;background:#f4f5f7;padding:2px 6px;border-radius:6px;word-break:break-all}
+    code{font-size:12px;background:var(--dd-surface-2);padding:2px 6px;border-radius:6px;word-break:break-all}
     @media(max-width:420px){.tickets{grid-template-columns:1fr}.tk{flex-direction:column;text-align:center}.i{align-items:center}}`],
 })
 export class TicketCardsComponent { tickets = input.required<TicketDto[]>(); }

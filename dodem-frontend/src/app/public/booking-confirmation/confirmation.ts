@@ -90,7 +90,7 @@ export class ConfirmationComponent {
   download() { const b = this.b(); if (b) this.api.download(`/public/bookings/${b.reference}/tickets.pdf`, { email: b.customerEmail }, `tickets-${b.reference}.pdf`); }
   print() {
     const st = document.createElement('style');
-    st.textContent = '@media print{header,footer{display:none!important}body{background:#fff}}';
+    st.textContent = '@media print{header,footer{display:none!important}body{background:var(--dd-surface)}}';
     document.head.appendChild(st);
     window.addEventListener('afterprint', () => st.remove(), { once: true });
     window.print();

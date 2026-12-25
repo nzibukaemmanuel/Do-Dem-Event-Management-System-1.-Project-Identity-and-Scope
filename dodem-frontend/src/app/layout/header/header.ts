@@ -7,15 +7,17 @@ import { AppNotification, SearchResults } from '../../core/models/api.models';
 import { ApiService } from '../../core/services/api.service';
 import { openSse } from '../../core/services/sse-client';
 import { IconComponent } from '../../shared/components/icon';
+import { ThemeToggleComponent } from '../../shared/components/theme-toggle';
 
 @Component({
   selector: 'dd-header',
-  imports: [RouterLink, IconComponent, DatePipe],
+  imports: [RouterLink, IconComponent, DatePipe, ThemeToggleComponent],
   template: `
   <header>
     <button class="menu" (click)="toggleMenu.emit()" aria-label="Open menu"><dd-icon name="menu" /></button>
     <div class="title"><h1>{{ title() }}</h1>@if (subtitle()) {<p>{{ subtitle() }}</p>}</div>
     <div class="actions">
+      <dd-theme-toggle />
       @if (auth.isStaffSide()) {
         <div class="search">
           <dd-icon name="search" [size]="16" />
@@ -53,7 +55,7 @@ import { IconComponent } from '../../shared/components/icon';
       </div>
     </div>
   </header>`,
-  styles: [`header{display:flex;align-items:center;gap:16px;background:#fff;border-radius:var(--dd-radius);padding:14px 22px;box-shadow:var(--dd-shadow)}
+  styles: [`header{display:flex;align-items:center;gap:16px;background:var(--dd-surface);border-radius:var(--dd-radius);padding:14px 22px;box-shadow:var(--dd-shadow)}
     .menu{display:none;border:0;background:none;color:var(--dd-text);padding:6px}
     .title{flex:1;min-width:0}h1{font-size:20px}.title p{color:var(--dd-text-muted);font-size:12px;margin-top:2px}
     .actions{display:flex;align-items:center;gap:12px}
@@ -65,7 +67,7 @@ import { IconComponent } from '../../shared/components/icon';
     .user{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;color:var(--dd-text);text-align:left}
     .av{width:40px;height:40px;border-radius:50%;background:var(--dd-primary-soft);color:var(--dd-primary-text);display:grid;place-items:center;font-weight:700}
     .who{display:flex;flex-direction:column;line-height:1.2}.who small{color:var(--dd-text-muted);font-size:11px}
-    .dd{position:absolute;right:0;top:calc(100% + 10px);background:#fff;border-radius:14px;box-shadow:0 12px 40px rgba(23,24,45,.18);z-index:50;overflow:hidden}
+    .dd{position:absolute;right:0;top:calc(100% + 10px);background:var(--dd-surface);border-radius:14px;box-shadow:0 12px 40px rgba(23,24,45,.18);z-index:50;overflow:hidden}
     .drop-results{left:0;right:auto;width:min(360px,90vw);padding:8px 0;max-height:60vh;overflow:auto}
     .drop-results h6{padding:8px 16px 2px;color:var(--dd-text-muted);font-size:11px;text-transform:uppercase}
     .drop-results a{display:flex;flex-direction:column;padding:8px 16px;cursor:pointer}.drop-results a:hover{background:var(--dd-bg)}

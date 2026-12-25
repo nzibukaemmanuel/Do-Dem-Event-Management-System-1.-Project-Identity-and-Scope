@@ -53,16 +53,16 @@ import { EmptyStateComponent, EventCardComponent, LoadingComponent, PaginationCo
   styles: [`
     .hero{background:linear-gradient(135deg,var(--dd-navy),#2c2d52);color:#fff;padding:56px 20px 64px}
     .in{max-width:760px;margin:0 auto;text-align:center}h1{font-size:clamp(26px,5vw,40px);line-height:1.15}
-    .hero p{color:#c9c9d6;margin:12px 0 26px;font-size:16px}
-    .search{display:flex;align-items:center;gap:10px;background:#fff;border-radius:999px;padding:6px 6px 6px 18px;color:var(--dd-text-muted)}
+    .hero p{color:var(--dd-track);margin:12px 0 26px;font-size:16px}
+    .search{display:flex;align-items:center;gap:10px;background:var(--dd-surface);border-radius:999px;padding:6px 6px 6px 18px;color:var(--dd-text-muted)}
     .search input{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:15px;color:var(--dd-text);min-height:40px}
     .page{max-width:1180px;margin:0 auto;padding:24px 20px}
     .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-    .chip{border:1px solid var(--dd-border);background:#fff;border-radius:999px;padding:8px 16px;min-height:40px;font-weight:500}
+    .chip{border:1px solid var(--dd-border);background:var(--dd-surface);border-radius:999px;padding:8px 16px;min-height:40px;font-weight:500}
     .chip.on{background:var(--dd-primary-strong);border-color:var(--dd-primary-strong);color:#fff}
     .filters{display:grid;grid-template-columns:repeat(3,1fr) auto;gap:14px;align-items:end;margin-bottom:28px}
     label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--dd-text-muted);font-weight:500}
-    label input,label select{border:1px solid var(--dd-border);border-radius:10px;padding:9px 12px;font:inherit;color:var(--dd-text);min-height:40px;background:#fff;min-width:0}
+    label input,label select{border:1px solid var(--dd-border);border-radius:10px;padding:9px 12px;font:inherit;color:var(--dd-text);min-height:40px;background:var(--dd-surface);min-width:0}
     .btns{display:flex;gap:8px}
     h2{font-size:20px;margin:26px 0 14px}h2 small{color:var(--dd-text-muted);font-weight:400;font-size:14px}
     .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px}

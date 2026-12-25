@@ -13,6 +13,7 @@ import { LookupService } from '../../shared/components/lookup';
 import { PAGE_CSS } from '../../shared/components/page-styles';
 import { EmptyStateComponent, LoadingComponent, PaginationComponent, StatCardComponent } from '../../shared/components/ui';
 import { MoneyPipe } from '../../shared/pipes/money.pipe';
+import { ThemeService } from '../../core/services/theme.service';
 import { ExpenseModalComponent } from './expense-modal';
 
 @Component({
@@ -40,7 +41,7 @@ import { ExpenseModalComponent } from './expense-modal';
       <dd-stat-card icon="bookings" [label]="s.successfulPayments + ' successful payments'" [value]="fmt(s.successfulAmount)"/>
     </div>
     <div class="charts">
-      <div class="card"><h3>Revenue per month</h3>@if (s.revenuePerMonth.length) {<div class="cv"><canvas baseChart [type]="'bar'" [data]="monthData()" [options]="barOpts"></canvas></div>}
+      <div class="card"><h3>Revenue per month</h3>@if (s.revenuePerMonth.length) {<div class="cv"><canvas baseChart [type]="'bar'" [data]="monthData()" [options]="barOpts()"></canvas></div>}
         @else {<dd-empty icon="financials" title="No revenue yet" text="Revenue appears once bookings are paid."/>}</div>
       <div class="card"><h3>Revenue per event</h3>@if (s.revenuePerEvent.length) {<div class="cv"><canvas baseChart [type]="'doughnut'" [data]="eventData()" [options]="pieOpts"></canvas></div>}
         @else {<dd-empty icon="events" title="No event revenue" text="Nothing to show for this period."/>}</div>
@@ -68,7 +69,7 @@ import { ExpenseModalComponent } from './expense-modal';
   <dd-expense-modal [open]="expenseOpen()" [events]="lookup.events()" (closed)="expenseOpen.set(false)" (saved)="expenseOpen.set(false); reload()"/>`,
   styles: [PAGE_CSS, `.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin-bottom:20px}
     .cv{position:relative;height:280px}.tx-bar{margin-top:8px;align-items:center}.tx-bar h3{margin:0}
-    .ty{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px}.ty.REVENUE{background:#e6f6ee;color:#1d7449}.ty.REFUND{background:#fdf3de;color:#7d5509}.ty.EXPENSE{background:#fbe8e8;color:#b32d2d}
+    .ty{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px}.ty.REVENUE{background:var(--dd-success-soft);color:#1d7449}.ty.REFUND{background:var(--dd-warning-soft);color:#7d5509}.ty.EXPENSE{background:var(--dd-danger-soft);color:#b32d2d}
     .amt.REVENUE{color:#1d7449}.amt.REFUND,.amt.EXPENSE{color:#b32d2d}.amt{font-weight:600}`],
 })
 export class FinancialsComponent {
@@ -79,7 +80,12 @@ export class FinancialsComponent {
   loadingSum = signal(true); loadingTx = signal(true); error = signal(''); expenseOpen = signal(false);
 
   private palette = ['#F47B32', '#17182D', '#35A66F', '#F2B84B', '#6C7BD9', '#E65B5B', '#8E8E99', '#2BA5B5'];
-  barOpts: ChartConfiguration<'bar'>['options'] = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } };
+  private theme = inject(ThemeService);
+  barOpts = computed<ChartConfiguration<'bar'>['options']>(() => {
+    const dark = this.theme.theme() === 'dark', text = dark ? '#a3a3b8' : '#666670', grid = dark ? '#2d2e4d' : '#eeeef0';
+    return { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+      scales: { x: { ticks: { color: text }, grid: { display: false } }, y: { beginAtZero: true, ticks: { color: text }, grid: { color: grid } } } };
+  });
   pieOpts: ChartConfiguration<'doughnut'>['options'] = { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } };
   monthData = computed(() => {
     const s = this.sum();

@@ -31,7 +31,7 @@ interface Eligible { eventId: number; title: string; endAt: string; }
       <div class="dd-card"><p>These events are waiting for your feedback.</p>
         @for (e of eligible(); track e.eventId) {<a class="el" routerLink="/account/feedback"><span>{{ e.title }}</span><span class="go">Leave feedback &rarr;</span></a>}</div>}`,
   styles: [`.hello{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px;background:linear-gradient(135deg,var(--dd-navy),#2c2d52);color:#fff}
-    .hello p{color:#c9c9d6;margin:4px 0 0}.hello .dd-btn{display:inline-block;line-height:1.9}
+    .hello p{color:var(--dd-track);margin:4px 0 0}.hello .dd-btn{display:inline-block;line-height:1.9}
     .links{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:8px}.links a{display:flex;gap:10px;align-items:center;font-weight:600;min-height:56px}.links dd-icon{color:var(--dd-primary-text)}
     h2{font-size:18px;margin:22px 0 12px}.hello h2{margin:0;font-size:22px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
     .err{color:var(--dd-danger-text);display:flex;gap:12px;align-items:center;flex-wrap:wrap}.el{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--dd-border);min-height:44px;align-items:center}.go{color:var(--dd-primary-text);font-weight:600}

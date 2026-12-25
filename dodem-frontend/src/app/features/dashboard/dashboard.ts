@@ -12,6 +12,7 @@ import { CalendarWidgetComponent, dayKey } from '../../shared/components/calenda
 import { IconComponent } from '../../shared/components/icon';
 import { EmptyStateComponent, EventCardComponent, LoadingComponent, SearchInputComponent, StatCardComponent } from '../../shared/components/ui';
 import { MoneyPipe } from '../../shared/pipes/money.pipe';
+import { ThemeService } from '../../core/services/theme.service';
 import { PublicConfig } from '../events/event-helpers';
 
 /** Small load-state holder so every dashboard card has its own loading/error/retry. */
@@ -27,7 +28,7 @@ class Section<T> {
   }
 }
 
-const ORANGE = '#F47B32', NAVY = '#17182D', LAVENDER = '#E4E4F0', LIGHT_ORANGE = '#FBCDAE';
+const ORANGE = '#F47B32', NAVY = '#17182D', LIGHT_ORANGE = '#FBCDAE';
 const pct = (n: number, total: number) => total ? Math.round((n / total) * 100) : 0;
 
 @Component({
@@ -164,8 +165,8 @@ const pct = (n: number, total: number) => total ? Math.round((n / total) * 100) 
     .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.full{grid-column:1/-1}
     .charts{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px}.charts>section{min-width:0}
     .ch{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}.ch h3{font-size:16px}
-    select{height:36px;border:1px solid var(--dd-border);border-radius:999px;padding:0 12px;background:#fff;font:inherit;color:var(--dd-text);min-width:0}
-    .sk{background:linear-gradient(90deg,#ececf0,#f7f7fa,#ececf0);background-size:200% 100%;animation:sh 1.2s infinite;border-radius:16px;height:86px}.sk.h220{height:220px}.sk.h120{height:120px}
+    select{height:36px;border:1px solid var(--dd-border);border-radius:999px;padding:0 12px;background:var(--dd-surface);font:inherit;color:var(--dd-text);min-width:0}
+    .sk{background:linear-gradient(90deg,var(--dd-track),var(--dd-surface-2),var(--dd-track));background-size:200% 100%;animation:sh 1.2s infinite;border-radius:16px;height:86px}.sk.h220{height:220px}.sk.h120{height:120px}
     @keyframes sh{to{background-position:-200% 0}}
     .err{color:var(--dd-danger-text);padding:16px;text-align:center;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
     .donut{position:relative;height:190px;max-width:220px;margin:0 auto 16px}.mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
@@ -177,21 +178,21 @@ const pct = (n: number, total: number) => total ? Math.round((n / total) * 100) 
     .bar-wrap{position:relative;height:240px}
     .pop{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}.pop li{display:grid;grid-template-columns:130px minmax(0,1fr) 80px;gap:14px;align-items:center}
     .pc{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pn{text-align:right;color:var(--dd-text-muted)}
-    .track{background:#f4f4f8;border-radius:999px;height:26px;overflow:hidden}.fill{height:100%;background:var(--dd-primary-strong);border-radius:999px;display:flex;align-items:center;justify-content:flex-end;padding:0 10px;color:#fff;font-size:12px;font-weight:700;min-width:48px}
+    .track{background:var(--dd-track);border-radius:999px;height:26px;overflow:hidden}.fill{height:100%;background:var(--dd-primary-strong);border-radius:999px;display:flex;align-items:center;justify-content:flex-end;padding:0 10px;color:#fff;font-size:12px;font-weight:700;min-width:48px}
     .fill.alt{background:var(--dd-navy)}
     .ah{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.ah h3{font-size:18px}.ah a{display:inline-flex;align-items:center}
     .filters{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}.filters dd-search-input{flex:1 1 220px}
-    .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}.chips button{border:1px solid var(--dd-border);background:#fff;border-radius:999px;padding:0 16px;min-height:38px;white-space:nowrap;color:var(--dd-text)}
+    .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}.chips button{border:1px solid var(--dd-border);background:var(--dd-surface);border-radius:999px;padding:0 16px;min-height:38px;white-space:nowrap;color:var(--dd-text)}
     .chips button.on{background:var(--dd-primary-strong);border-color:var(--dd-primary-strong);color:#fff}
     .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.grid3.busy{opacity:.6}
     .up{padding:16px}.uimg{height:170px;border-radius:14px;background:linear-gradient(135deg,#f47b32,#17182d) center/cover;position:relative;margin-bottom:12px}
-    .pill{position:absolute;left:10px;top:10px;background:#fff;border-radius:999px;padding:3px 12px;font-size:12px;font-weight:600}
+    .pill{position:absolute;left:10px;top:10px;background:var(--dd-surface);border-radius:999px;padding:3px 12px;font-size:12px;font-weight:600}
     .ut{font-size:16px;margin-bottom:6px;overflow-wrap:anywhere}.um{display:flex;gap:6px;align-items:center;color:var(--dd-text-muted);font-size:12.5px;margin:4px 0}
     .ud{color:#55555c;font-size:13px;margin:8px 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.dt{color:var(--dd-text);font-weight:500}
     .vd{display:flex;align-items:center;justify-content:center;margin-top:12px}
     .sch{margin-top:16px;border-top:1px solid var(--dd-border);padding-top:14px}.sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.sh h4{font-size:14px}
     .lnk{border:0;background:none;color:var(--dd-primary-text);font-weight:600;min-height:32px}.empty{text-align:center;padding:10px 0;margin:0}
-    .sch ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}.sch li a{display:flex;gap:12px;align-items:center;border-radius:12px;padding:4px}.sch li a:hover{background:#fafafa}
+    .sch ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}.sch li a{display:flex;gap:12px;align-items:center;border-radius:12px;padding:4px}.sch li a:hover{background:var(--dd-surface-2)}
     .db{width:52px;height:52px;border-radius:12px;background:var(--dd-navy);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;line-height:1.1}
     .db.or{background:var(--dd-primary-strong)}.db b{font-size:18px}.db small{font-size:11px;opacity:.85}.di{display:flex;flex-direction:column;gap:4px;min-width:0}.di strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .tg{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--dd-text-muted);flex-wrap:wrap}.tg em{font-style:normal;background:var(--dd-primary-soft);color:var(--dd-primary-text);border-radius:6px;padding:1px 8px;font-weight:600}.tg span{display:inline-flex;gap:4px;align-items:center}
@@ -222,18 +223,24 @@ export class DashboardComponent implements OnInit {
     return this.api.get('/events', { size: 6, q: this.q(), categoryId: this.categoryId(), sort, desc: desc === 'true' });
   }, 'Could not load events.');
 
+  private theme = inject(ThemeService);
+  // Canvas charts cannot read CSS variables, so the theme-dependent colours are resolved here.
+  private dark = computed(() => this.theme.theme() === 'dark');
+  private lavender = computed(() => this.dark() ? '#2d2e4d' : '#e4e4f0');
+  private navy = computed(() => this.dark() ? '#8d8fc4' : NAVY);
+
   salesRows = computed(() => {
     const s = this.sales.data(); if (!s) return [];
     return [
       { label: 'Sold', count: s.sold, pct: pct(s.sold, s.total), color: ORANGE, chip: '#FFF0E5', chipText: '#A94709' },
-      { label: 'Fully booked', count: s.reserved, pct: pct(s.reserved, s.total), color: NAVY, chip: '#E8E8F0', chipText: NAVY },
-      { label: 'Available', count: s.available, pct: pct(s.available, s.total), color: LAVENDER, chip: '#F2F2F8', chipText: '#6b6b80' },
+      { label: 'Fully booked', count: s.reserved, pct: pct(s.reserved, s.total), color: this.navy(), chip: '#E8E8F0', chipText: NAVY },
+      { label: 'Available', count: s.available, pct: pct(s.available, s.total), color: this.lavender(), chip: '#F2F2F8', chipText: '#6b6b80' },
     ];
   });
   donutData = computed<ChartConfiguration<'doughnut'>['data']>(() => {
     const s = this.sales.data();
     const vals = s ? [s.sold, s.reserved, s.available] : [0, 0, 0];
-    return { labels: ['Sold', 'Fully booked', 'Available'], datasets: [{ data: vals.some(v => v) ? vals : [0, 0, 1], backgroundColor: [ORANGE, NAVY, LAVENDER], borderWidth: 0, hoverOffset: 4 }] };
+    return { labels: ['Sold', 'Fully booked', 'Available'], datasets: [{ data: vals.some(v => v) ? vals : [0, 0, 1], backgroundColor: [ORANGE, this.navy(), this.lavender()], borderWidth: 0, hoverOffset: 4 }] };
   });
   donutOptions: ChartConfiguration<'doughnut'>['options'] = { responsive: true, maintainAspectRatio: false, cutout: '74%', plugins: { legend: { display: false } } };
 
@@ -250,7 +257,7 @@ export class DashboardComponent implements OnInit {
     return {
       responsive: true, maintainAspectRatio: false,
       plugins: { legend: { display: false }, tooltip: { backgroundColor: NAVY, padding: 10, cornerRadius: 8, callbacks: { label: c => ` ${c.dataset.label}: ${fmt(Number(c.parsed.y))}` } } },
-      scales: { x: { grid: { display: false }, border: { display: false } }, y: { beginAtZero: true, grid: { color: '#eeeef3' }, border: { display: false }, ticks: { callback: v => fmt(Number(v)), maxTicksLimit: 6 } } },
+      scales: { x: { grid: { display: false }, border: { display: false }, ticks: { color: this.dark() ? '#a3a3b8' : '#666670' } }, y: { beginAtZero: true, grid: { color: this.dark() ? '#2d2e4d' : '#eeeef0' }, border: { display: false }, ticks: { color: this.dark() ? '#a3a3b8' : '#666670', callback: v => fmt(Number(v)), maxTicksLimit: 6 } } },
     };
   });
 

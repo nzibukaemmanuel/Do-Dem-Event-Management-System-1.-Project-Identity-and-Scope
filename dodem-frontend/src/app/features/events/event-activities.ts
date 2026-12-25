@@ -54,15 +54,15 @@ function endAfter(g: AbstractControl): ValidationErrors | null {
     </ul>
   }`,
   styles: [`
-    .f{display:flex;flex-direction:column;gap:8px;background:#fafafa;border-radius:14px;padding:16px;margin-bottom:16px}h4{font-size:14px}
-    label{font-weight:600;font-size:13px}input{width:100%;border:1px solid var(--dd-border);border-radius:10px;padding:10px 12px;font:inherit;min-height:42px;background:#fff}
+    .f{display:flex;flex-direction:column;gap:8px;background:var(--dd-surface-2);border-radius:14px;padding:16px;margin-bottom:16px}h4{font-size:14px}
+    label{font-weight:600;font-size:13px}input{width:100%;border:1px solid var(--dd-border);border-radius:10px;padding:10px 12px;font:inherit;min-height:42px;background:var(--dd-surface)}
     .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.bad{border-color:var(--dd-danger)!important}.e{color:var(--dd-danger-text);font-size:12px}
-    .alert,.err{background:#fbe8e8;color:var(--dd-danger-text);padding:10px 12px;border-radius:10px}.actions{display:flex;justify-content:flex-end;gap:10px}
+    .alert,.err{background:var(--dd-danger-soft);color:var(--dd-danger-text);padding:10px 12px;border-radius:10px}.actions{display:flex;justify-content:flex-end;gap:10px}
     .list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
     li{display:flex;gap:14px;align-items:center;border:1px solid var(--dd-border);border-radius:12px;padding:10px 12px}
     .when{display:flex;flex-direction:column;min-width:96px;color:var(--dd-text-muted);font-size:12px}.when strong{color:var(--dd-primary-text);font-size:14px}
     .what{flex:1;min-width:0;display:flex;flex-direction:column}.what small{color:var(--dd-text-muted)}.btns{display:flex;gap:6px}
-    .ib{width:40px;height:40px;border-radius:50%;border:1px solid var(--dd-border);background:#fff;display:grid;place-items:center}.ib.del{color:var(--dd-danger-text)}
+    .ib{width:40px;height:40px;border-radius:50%;border:1px solid var(--dd-border);background:var(--dd-surface);display:grid;place-items:center}.ib.del{color:var(--dd-danger-text)}
     @media (max-width:560px){.two{grid-template-columns:1fr}li{flex-wrap:wrap}}
   `],
 })

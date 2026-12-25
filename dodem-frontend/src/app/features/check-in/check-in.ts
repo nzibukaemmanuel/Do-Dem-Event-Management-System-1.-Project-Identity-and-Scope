@@ -33,7 +33,7 @@ interface Scan { code: string; outcome: CheckInOutcome; at: Date; }
   @else {
     <div class="card stats">
       @if (stats(); as s) {
-        <div class="ring" [style.background]="'conic-gradient(var(--dd-primary) ' + s.percentage * 3.6 + 'deg, #eee 0)'"><div class="in"><strong>{{ s.percentage.toFixed(0) }}%</strong></div></div>
+        <div class="ring" [style.background]="'conic-gradient(var(--dd-primary) ' + s.percentage * 3.6 + 'deg, var(--dd-border) 0)'"><div class="in"><strong>{{ s.percentage.toFixed(0) }}%</strong></div></div>
         <div class="nums"><div><span class="sub">Total</span><strong>{{ s.total }}</strong></div><div><span class="sub">Checked in</span><strong class="ok">{{ s.checkedIn }}</strong></div><div><span class="sub">Remaining</span><strong>{{ s.remaining }}</strong></div></div>
       } @else {<dd-loading/>}
     </div>
@@ -66,11 +66,11 @@ interface Scan { code: string; outcome: CheckInOutcome; at: Date; }
       <dd-attendee-list [eventId]="eventId()!" [refreshKey]="refreshKey()" [busy]="busy()" (checkIn)="validate($event)"/></div>
   }`,
   styles: [PAGE_CSS, `.sel{margin-bottom:16px}.stats{display:flex;align-items:center;gap:24px;margin-bottom:16px;flex-wrap:wrap}
-    .ring{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;flex:none}.ring .in{width:74px;height:74px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:18px}
+    .ring{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;flex:none}.ring .in{width:74px;height:74px;border-radius:50%;background:var(--dd-surface);display:grid;place-items:center;font-size:18px}
     .nums{display:flex;gap:28px;flex-wrap:wrap}.nums div{display:flex;flex-direction:column}.nums strong{font-size:26px}.ok{color:var(--dd-success-text)}
     .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}.manual{display:flex;gap:10px;align-items:flex-end;margin-top:16px}
     .res{border-radius:16px;padding:22px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:180px;justify-content:center}
-    .res.ok{background:#e6f6ee;color:#1f7a4f}.res.warn{background:#fdf3de;color:#8a6212}.res.bad{background:#fbe8e8;color:#b83d3d}.res.idle{background:#f4f5f7;color:var(--dd-text-muted)}
+    .res.ok{background:var(--dd-success-soft);color:#1f7a4f}.res.warn{background:var(--dd-warning-soft);color:#8a6212}.res.bad{background:var(--dd-danger-soft);color:#b83d3d}.res.idle{background:var(--dd-surface-2);color:var(--dd-text-muted)}
     .rt{font-size:22px;font-weight:700}.who{font-size:20px;font-weight:600}.m{font-size:14px}
     .rec{list-style:none;margin:0;padding:0}.rec li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--dd-border)}.rn{flex:1;display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
     .dotc{width:10px;height:10px;border-radius:50%;flex:none}.dotc.ok{background:var(--dd-success)}.dotc.warn{background:var(--dd-warning)}.dotc.bad{background:var(--dd-danger)}`],

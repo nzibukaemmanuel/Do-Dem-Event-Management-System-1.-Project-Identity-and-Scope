@@ -16,7 +16,7 @@ import { ModalComponent } from '../../shared/components/ui';
   styles: [`.t{color:var(--dd-text-muted);margin:0 0 14px}label{display:block;font-weight:600;margin-bottom:6px}
     textarea{width:100%;border:1px solid var(--dd-border);border-radius:10px;padding:10px;font:inherit;resize:vertical}
     .a{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}button{border:0;border-radius:999px;padding:10px 20px;font-weight:600;min-height:40px}
-    .n{background:#eeeef0}.d{background:var(--dd-danger);color:#fff}`],
+    .n{background:var(--dd-track)}.d{background:var(--dd-danger);color:#fff}`],
 })
 export class CancelEventModalComponent {
   open = input.required<boolean>(); eventTitle = input(''); closed = output<void>(); confirmed = output<string>();

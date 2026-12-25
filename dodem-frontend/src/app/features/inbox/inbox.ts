@@ -49,12 +49,12 @@ import { PaymentsPanelComponent } from './payments-panel';
       @else { <dd-empty icon="mail" title="Select a message" text="Choose a message from the list to read it."/> }
     </div>
   </div>}`,
-  styles: [PAGE_CSS, `.tabs{display:flex;gap:8px;margin-bottom:16px}.tabs button{border:0;background:#fff;border-radius:999px;padding:0 20px;min-height:40px;font-weight:600;color:var(--dd-text-muted);box-shadow:var(--dd-shadow)}
+  styles: [PAGE_CSS, `.tabs{display:flex;gap:8px;margin-bottom:16px}.tabs button{border:0;background:var(--dd-surface);border-radius:999px;padding:0 20px;min-height:40px;font-weight:600;color:var(--dd-text-muted);box-shadow:var(--dd-shadow)}
     .tabs button.on{background:var(--dd-primary-strong);color:#fff}.cnt{background:var(--dd-navy);color:#fff;border-radius:999px;padding:1px 8px;font-size:11px;margin-left:6px}
     .tog{display:flex;align-items:center;gap:8px;min-height:40px;font-weight:500}.tog input{width:18px;height:18px}
     .panes{display:grid;grid-template-columns:minmax(280px,380px) 1fr;gap:16px;align-items:start}
-    .item{display:flex;gap:12px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--dd-border);background:#fff;padding:14px 16px;min-height:56px;align-items:center}
-    .item:hover,.item.sel{background:#fff7f0}.item.unread .s{font-weight:700}.dot{width:9px;height:9px;border-radius:50%;flex:none}.dot.on{background:var(--dd-primary)}
+    .item{display:flex;gap:12px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--dd-border);background:var(--dd-surface);padding:14px 16px;min-height:56px;align-items:center}
+    .item:hover,.item.sel{background:var(--dd-tint)}.item.unread .s{font-weight:700}.dot{width:9px;height:9px;border-radius:50%;flex:none}.dot.on{background:var(--dd-primary)}
     .txt{display:flex;flex-direction:column;min-width:0}.s{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .read{min-height:300px}.read h3{font-size:18px;margin:8px 0 4px}.body{white-space:pre-wrap;margin:18px 0;line-height:1.6;overflow-wrap:anywhere}.back{display:none;margin-bottom:8px}
     @media (max-width:820px){.panes{grid-template-columns:1fr}.panes.reading .list{display:none}.panes:not(.reading) .read{display:none}.back{display:inline-flex}}`],

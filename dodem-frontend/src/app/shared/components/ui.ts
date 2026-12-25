@@ -13,8 +13,8 @@ import { ZonedDatePipe } from '../pipes/zoned-date.pipe';
   selector: 'dd-badge',
   template: `<span class="b" [class]="tone()">{{ label() }}</span>`,
   styles: [`.b{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
-    .success{background:#e6f6ee;color:#1d7449}.warning{background:#fdf3de;color:#7d5509}.danger{background:#fbe8e8;color:#b32d2d}
-    .info{background:#fff0e5;color:#a94709}.muted{background:#eeeef0;color:#6b6b73}.navy{background:#17182d;color:#fff}`],
+    .success{background:var(--dd-success-soft);color:#1d7449}.warning{background:var(--dd-warning-soft);color:#7d5509}.danger{background:var(--dd-danger-soft);color:#b32d2d}
+    .info{background:var(--dd-primary-soft);color:#a94709}.muted{background:var(--dd-track);color:#6b6b73}.navy{background:#17182d;color:#fff}`],
 })
 export class BadgeComponent {
   value = input.required<string | null | undefined>();
@@ -36,7 +36,7 @@ export class BadgeComponent {
   imports: [IconComponent],
   template: `<div class="card"><span class="ic"><dd-icon [name]="icon()" [size]="22"/></span>
     <div><div class="l">{{ label() }}</div><div class="v">{{ value() }}</div></div></div>`,
-  styles: [`.card{display:flex;align-items:center;gap:14px;background:#fff;border-radius:16px;padding:18px 20px;box-shadow:var(--dd-shadow)}
+  styles: [`.card{display:flex;align-items:center;gap:14px;background:var(--dd-surface);border-radius:16px;padding:18px 20px;box-shadow:var(--dd-shadow)}
     .ic{width:46px;height:46px;border-radius:50%;background:var(--dd-primary-strong);color:#fff;display:grid;place-items:center}
     .l{color:var(--dd-text-muted);font-size:12px}.v{font-size:24px;font-weight:700}`],
 })
@@ -51,7 +51,7 @@ export class StatCardComponent {
     <span>Page {{ page()+1 }} of {{ totalPages() }}</span>
     <button (click)="go(page()+1)" [disabled]="page()+1>=totalPages()" aria-label="Next"><dd-icon name="chevronRight" [size]="16"/></button></nav>}`,
   styles: [`.pg{display:flex;align-items:center;gap:12px;justify-content:center;padding:14px 0;color:var(--dd-text-muted)}
-    button{border:1px solid var(--dd-border);background:#fff;border-radius:50%;width:34px;height:34px;display:grid;place-items:center}
+    button{border:1px solid var(--dd-border);background:var(--dd-surface);border-radius:50%;width:34px;height:34px;display:grid;place-items:center}
     button:disabled{opacity:.4;cursor:default}`],
 })
 export class PaginationComponent {
@@ -80,7 +80,7 @@ export class LoadingComponent {}
   selector: 'dd-search-input',
   imports: [IconComponent],
   template: `<label class="s"><dd-icon name="search" [size]="16"/><input type="search" [placeholder]="placeholder()" [value]="value()" (input)="onInput($any($event.target).value)"/></label>`,
-  styles: [`.s{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--dd-border);border-radius:999px;padding:0 14px;height:40px;color:var(--dd-text-muted);min-width:0}
+  styles: [`.s{display:flex;align-items:center;gap:8px;background:var(--dd-surface);border:1px solid var(--dd-border);border-radius:999px;padding:0 14px;height:40px;color:var(--dd-text-muted);min-width:0}
     input{border:0;outline:0;background:transparent;flex:1;min-width:0;font:inherit;color:var(--dd-text)}`],
 })
 export class SearchInputComponent {
@@ -96,7 +96,7 @@ export class SearchInputComponent {
     <header><h3>{{ title() }}</h3><button class="x" (click)="closed.emit()" aria-label="Close"><dd-icon name="close" [size]="18"/></button></header>
     <div class="body"><ng-content/></div></div></div>}`,
   styles: [`.bg{position:fixed;inset:0;background:rgba(23,24,45,.45);display:grid;place-items:center;z-index:1000;padding:16px;overflow:auto}
-    .m{background:#fff;border-radius:16px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+    .m{background:var(--dd-surface);border-radius:16px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.25)}
     header{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid var(--dd-border)}
     .x{background:none;border:0;color:var(--dd-text-muted)}.body{padding:22px}`],
 })
@@ -120,9 +120,9 @@ export class ModalComponent { open = input.required<boolean>(); title = input(''
     .x{background:transparent;color:#fff;border:0;font-size:20px;line-height:1;padding:0 4px;min-height:auto;cursor:pointer;border-radius:6px}.x:focus-visible{outline:2px solid #fff;outline-offset:2px}
     .success{background:var(--dd-success-text)}.error{background:var(--dd-danger-text)}.info{background:var(--dd-navy)}
     .bg{position:fixed;inset:0;background:rgba(23,24,45,.45);display:grid;place-items:center;z-index:1500;padding:16px}
-    .c{background:#fff;border-radius:16px;padding:24px;max-width:420px;width:100%}p{color:var(--dd-text-muted)}
+    .c{background:var(--dd-surface);border-radius:16px;padding:24px;max-width:420px;width:100%}p{color:var(--dd-text-muted)}
     .a{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}button{border:0;border-radius:999px;padding:10px 20px;font-weight:600;min-height:40px}
-    .n{background:#eeeef0}.y{background:var(--dd-primary-strong);color:#fff}.y.danger{background:var(--dd-danger-text)}`],
+    .n{background:var(--dd-track)}.y{background:var(--dd-primary-strong);color:#fff}.y.danger{background:var(--dd-danger-text)}`],
 })
 export class OverlaysComponent {
   toast = inject(ToastService); confirm = inject(ConfirmService);
@@ -165,10 +165,10 @@ export class OverlaysComponent {
       <p class="m"><dd-icon name="calendar" [size]="14"/>{{ event().startAt | zdate:'MMM d, y · h:mm a':event().timezone }}</p>
       @if (showPrice() && event().minPrice != null) {<p class="p">From {{ event().minPrice === 0 ? 'Free' : (event().minPrice! | currency:(event().currency || currency()):'symbol':'1.0-2') }}</p>}
     </div></a>`,
-  styles: [`.c{display:block;background:#fff;border-radius:16px;overflow:hidden;box-shadow:var(--dd-shadow);transition:transform .15s,box-shadow .15s}
+  styles: [`.c{display:block;background:var(--dd-surface);border-radius:16px;overflow:hidden;box-shadow:var(--dd-shadow);transition:transform .15s,box-shadow .15s}
     .c:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(23,24,45,.1)}
     .img{height:150px;background:linear-gradient(135deg,#f47b32,#17182d) center/cover;position:relative}
-    .cat{position:absolute;left:10px;top:10px;background:#fff;border-radius:8px;padding:3px 10px;font-size:12px;font-weight:600}
+    .cat{position:absolute;left:10px;top:10px;background:var(--dd-surface);border-radius:8px;padding:3px 10px;font-size:12px;font-weight:600}
     .cx{position:absolute;right:10px;top:10px;background:var(--dd-danger-text);color:#fff;border-radius:8px;padding:3px 10px;font-size:12px;font-weight:600}
     .b{padding:14px 16px 16px}h4{font-size:15px;margin-bottom:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
     .m{display:flex;gap:6px;align-items:center;color:var(--dd-text-muted);font-size:12.5px;margin:3px 0}.p{margin-top:8px;font-weight:700;color:var(--dd-primary-text)}`],
@@ -181,6 +181,6 @@ export class EventCardComponent {
 @Component({
   selector: 'dd-qr',
   template: `<img [src]="'/api/public/tickets/' + code() + '/qr.png'" [width]="size()" [height]="size()" alt="Ticket QR code" />`,
-  styles: [':host{display:inline-block;background:#fff;padding:8px;border-radius:12px}img{display:block}'],
+  styles: [':host{display:inline-block;background:var(--dd-surface);padding:8px;border-radius:12px}img{display:block}'],
 })
 export class QrComponent { code = input.required<string>(); size = input(180); }

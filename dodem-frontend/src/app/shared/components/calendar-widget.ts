@@ -25,13 +25,13 @@ export const dayKey = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-
   </div>`,
   styles: [`
     :host{display:block}.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.hd strong{font-size:15px}
-    .nav{display:flex;gap:4px}.nav button{width:32px;height:32px;border-radius:50%;border:1px solid var(--dd-border);background:#fff;display:grid;place-items:center;color:var(--dd-text)}
+    .nav{display:flex;gap:4px}.nav button{width:32px;height:32px;border-radius:50%;border:1px solid var(--dd-border);background:var(--dd-surface);display:grid;place-items:center;color:var(--dd-text)}
     .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}.wd{font-size:11px;color:var(--dd-text-muted);padding:4px 0}
     .d{position:relative;aspect-ratio:1;max-height:40px;min-height:34px;width:100%;border:0;background:none;border-radius:50%;font-size:13px;color:var(--dd-text);padding:0}
     .d:hover{background:var(--dd-primary-soft)}.d.today{background:var(--dd-primary-strong);color:#fff;font-weight:700}
     .d.sel:not(.today){outline:2px solid var(--dd-primary);outline-offset:-2px}
     .d.has::after{content:'';position:absolute;left:50%;bottom:3px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--dd-primary)}
-    .d.today.has::after{background:#fff}
+    .d.today.has::after{background:var(--dd-surface)}
   `],
 })
 export class CalendarWidgetComponent implements OnInit {

@@ -20,6 +20,15 @@
   --dd-radius-sm: 10px;
   --dd-shadow: 0 2px 12px rgba(23, 24, 45, 0.05);
   --dd-sidebar-width: 240px;
+  --dd-surface: #ffffff;
+  --dd-surface-2: #fafafa;
+  --dd-tint: #fff7f0;
+  --dd-track: #eeeef0;
+  --dd-input-border: #dcdce2;
+  --dd-danger-soft: #fbe8e8;
+  --dd-warning-soft: #fdf3de;
+  --dd-success-soft: #e6f6ee;
+  color-scheme: light;
 }
 
 *,
@@ -71,7 +80,7 @@ select {
   cursor: pointer;
   color: var(--dd-text);
   font: inherit;
-  background-color: #fff;
+  background-color:var(--dd-surface);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23666670' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
   background-repeat: no-repeat !important;
   background-position: right 14px center !important;
@@ -91,7 +100,7 @@ select {
 
   option {
     padding: 8px 12px;
-    background: #fff;
+    background:var(--dd-surface);
     color: var(--dd-text);
     font-weight: 500;
   }
@@ -128,7 +137,7 @@ select {
       padding: 6px;
       border: 1px solid var(--dd-border);
       border-radius: 12px;
-      background: #fff;
+      background:var(--dd-surface);
       box-shadow: 0 12px 32px rgba(23, 24, 45, 0.16);
       max-height: 320px;
       min-width: anchor-size(width);
@@ -158,3 +167,39 @@ select {
     }
   }
 }
+
+// Dark theme: same tokens, darker values. Chosen with data-theme="dark" on <html> (see ThemeService).
+:root[data-theme='dark'] {
+  --dd-bg: #0f1020;
+  --dd-sidebar: #15162b;
+  --dd-card: #1b1c34;
+  --dd-surface: #1b1c34;
+  --dd-surface-2: #222340;
+  --dd-tint: #2a2540;
+  --dd-track: #2d2e4d;
+  --dd-input-border: #45466c;
+  --dd-text: #ececf3;
+  --dd-text-muted: #a3a3b8;
+  --dd-border: #2f3050;
+  --dd-primary-soft: #3a2a26;
+  --dd-primary-text: #ffa468;
+  --dd-primary-strong: #c4520d;
+  --dd-success-text: #5fd59b;
+  --dd-danger-text: #ff8a8a;
+  --dd-danger-soft: #3d2227;
+  --dd-warning-soft: #3b3220;
+  --dd-success-soft: #1e3a2d;
+  --dd-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+
+  select:hover:not(:disabled) { border-color: #45466c; }
+  select:disabled { background-color: #181930; }
+  select, select option { background-color: var(--dd-surface); color: var(--dd-text); }
+  select::picker(select) { background: var(--dd-surface); border-color: var(--dd-border); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5); }
+  select option:hover, select option:focus-visible { background: var(--dd-surface-2); }
+  input::placeholder, textarea::placeholder { color: #7d7d96; }
+}
+
+input, textarea { background-color: var(--dd-surface); color: var(--dd-text); }
+input[type='checkbox'], input[type='radio'] { background-color: transparent; accent-color: var(--dd-primary); }
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

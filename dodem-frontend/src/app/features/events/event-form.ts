@@ -116,9 +116,9 @@ function endAfterStart(g: AbstractControl): ValidationErrors | null {
   styles: [`
     :host{display:block;max-width:900px}h2{font-size:18px;margin-bottom:16px}.err{display:flex;gap:12px;align-items:center;flex-wrap:wrap;color:var(--dd-danger-text)}
     .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.f{display:flex;flex-direction:column;gap:6px;min-width:0}.full{grid-column:1/-1}
-    label{font-weight:600;font-size:13px}input:not([type=checkbox]):not([type=file]),select,textarea{width:100%;border:1px solid var(--dd-border);border-radius:10px;padding:10px 12px;font:inherit;background:#fff;color:var(--dd-text);min-height:42px}
+    label{font-weight:600;font-size:13px}input:not([type=checkbox]):not([type=file]),select,textarea{width:100%;border:1px solid var(--dd-border);border-radius:10px;padding:10px 12px;font:inherit;background:var(--dd-surface);color:var(--dd-text);min-height:42px}
     input:focus,select:focus,textarea:focus{outline:2px solid var(--dd-primary-soft);border-color:var(--dd-primary)}
-    .bad{border-color:var(--dd-danger)!important}.e{color:var(--dd-danger-text);font-size:12px}.alert{background:#fbe8e8;color:var(--dd-danger-text);padding:12px 14px;border-radius:10px;margin-bottom:14px}
+    .bad{border-color:var(--dd-danger)!important}.e{color:var(--dd-danger-text);font-size:12px}.alert{background:var(--dd-danger-soft);color:var(--dd-danger-text);padding:12px 14px;border-radius:10px;margin-bottom:14px}
     .row{display:flex;gap:8px}.row select{flex:1}.chk{justify-content:end}.chk label{display:flex;gap:8px;align-items:center;font-weight:500;min-height:42px}
     .up{display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--dd-text-muted)}.prev{max-height:180px;border-radius:12px;object-fit:cover;align-self:flex-start;max-width:100%}
     .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}a.dd-btn{display:inline-flex;align-items:center}.vf{display:flex;flex-direction:column;gap:8px}

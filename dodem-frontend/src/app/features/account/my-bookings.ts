@@ -17,7 +17,7 @@ import { BookingCardComponent } from './booking-card';
     @else if (!items().length) {<dd-empty icon="ticket" title="No bookings found" text="Your bookings will appear here."><a class="dd-btn" routerLink="/">Browse events</a></dd-empty>}
     @else {<div class="grid">@for (b of items(); track b.id) {<dd-booking-card [booking]="b"/>}</div>
       <dd-pagination [page]="page()" [totalPages]="totalPages()" (pageChange)="goPage($event)"/>}`,
-  styles: [`.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}.tabs button{border:1px solid var(--dd-border);background:#fff;border-radius:999px;padding:8px 18px;min-height:40px;font-weight:500}
+  styles: [`.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}.tabs button{border:1px solid var(--dd-border);background:var(--dd-surface);border-radius:999px;padding:8px 18px;min-height:40px;font-weight:500}
     .tabs button.on{background:var(--dd-primary-strong);border-color:var(--dd-primary-strong);color:#fff}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
     .err{color:var(--dd-danger-text);display:flex;gap:12px;align-items:center;flex-wrap:wrap}@media(max-width:420px){.grid{grid-template-columns:1fr}}`],
 })

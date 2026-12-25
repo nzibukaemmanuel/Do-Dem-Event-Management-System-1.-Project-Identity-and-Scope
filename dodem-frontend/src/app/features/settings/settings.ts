@@ -44,7 +44,7 @@ const match = (g: AbstractControl): ValidationErrors | null =>
       <button class="btn danger" (click)="auth.logout()"><dd-icon name="logout" [size]="16"/>Sign out</button></section>
   </div>`,
   styles: [PAGE_CSS, `.wrap{display:grid;gap:16px;max-width:640px}.form{display:flex;flex-direction:column;gap:14px}.end{justify-content:flex-end}
-    .so{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.so h3{margin:0}.so p{margin:4px 0 0}input[readonly]{background:#f4f5f7}`],
+    .so{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.so h3{margin:0}.so p{margin:4px 0 0}input[readonly]{background:var(--dd-surface-2)}`],
 })
 export class SettingsComponent {
   auth = inject(AuthService); private api = inject(ApiService); private toast = inject(ToastService); private fb = inject(FormBuilder);

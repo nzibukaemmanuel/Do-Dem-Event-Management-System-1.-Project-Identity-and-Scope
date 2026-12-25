@@ -35,7 +35,7 @@ import { EmptyStateComponent, LoadingComponent, SearchInputComponent } from '../
     }
   </div>`,
   styles: [PAGE_CSS, `.rs{width:140px;font-weight:600}.st{font-size:12px;font-weight:600;color:var(--dd-success-text)}.st.off{color:var(--dd-danger-text)}
-    .sw{width:48px;height:28px;border-radius:999px;border:0;background:#d4d4da;padding:3px;position:relative;transition:background .15s}.sw span{display:block;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}
+    .sw{width:48px;height:28px;border-radius:999px;border:0;background:#d4d4da;padding:3px;position:relative;transition:background .15s}.sw span{display:block;width:22px;height:22px;border-radius:50%;background:var(--dd-surface);transition:transform .15s}
     .sw.on{background:var(--dd-success)}.sw.on span{transform:translateX(20px)}`],
 })
 export class UsersComponent {

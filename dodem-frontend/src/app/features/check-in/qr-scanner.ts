@@ -24,7 +24,7 @@ import { PAGE_CSS } from '../../shared/components/page-styles';
     video{width:100%;height:100%;object-fit:cover;display:none}.cam.on video{display:block}
     .ph{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;color:#b9b9c8}
     .frame{position:absolute;inset:18%;border:3px solid rgba(244,123,50,.9);border-radius:18px;pointer-events:none}
-    .msg{background:#fdf3de;color:#8a6212;border-radius:12px;padding:10px 14px;margin-top:12px}.ctl{margin-top:12px}.sel{flex:1 1 180px}`],
+    .msg{background:var(--dd-warning-soft);color:#8a6212;border-radius:12px;padding:10px 14px;margin-top:12px}.ctl{margin-top:12px}.sel{flex:1 1 180px}`],
 })
 export class QrScannerComponent implements OnDestroy {
   scanned = output<string>();

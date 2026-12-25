@@ -33,14 +33,14 @@ import { EmptyStateComponent, LoadingComponent } from '../../shared/components/u
     <div><strong>{{ s.fullName }}</strong><small>{{ s.email }}</small></div>
     <button type="button" class="ib" (click)="remove(s)" [attr.aria-label]="'Remove ' + s.email"><dd-icon name="trash" [size]="16"/></button></li>}</ul>}`,
   styles: [`
-    .f{display:flex;flex-direction:column;gap:8px;background:#fafafa;border-radius:14px;padding:16px;margin-bottom:16px}h4{font-size:14px}.hint{margin:0;color:var(--dd-text-muted);font-size:12.5px}
+    .f{display:flex;flex-direction:column;gap:8px;background:var(--dd-surface-2);border-radius:14px;padding:16px;margin-bottom:16px}h4{font-size:14px}.hint{margin:0;color:var(--dd-text-muted);font-size:12.5px}
     .g{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}label{font-weight:600;font-size:13px;display:block;margin-bottom:4px}
-    input{width:100%;border:1px solid var(--dd-border);border-radius:10px;padding:10px 12px;font:inherit;min-height:42px;background:#fff}
-    .bad{border-color:var(--dd-danger)!important}.e{color:var(--dd-danger-text);font-size:12px}.alert{background:#fbe8e8;color:var(--dd-danger-text);padding:10px 12px;border-radius:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    input{width:100%;border:1px solid var(--dd-border);border-radius:10px;padding:10px 12px;font:inherit;min-height:42px;background:var(--dd-surface)}
+    .bad{border-color:var(--dd-danger)!important}.e{color:var(--dd-danger-text);font-size:12px}.alert{background:var(--dd-danger-soft);color:var(--dd-danger-text);padding:10px 12px;border-radius:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
     .actions{display:flex;justify-content:flex-end}ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
     li{display:flex;gap:12px;align-items:center;border:1px solid var(--dd-border);border-radius:12px;padding:10px 12px}li div{flex:1;min-width:0}li small{display:block;color:var(--dd-text-muted);overflow-wrap:anywhere}
     .av{width:40px;height:40px;border-radius:50%;background:var(--dd-primary-soft);color:var(--dd-primary-text);display:grid;place-items:center;font-weight:700;flex:none}
-    .ib{width:40px;height:40px;border-radius:50%;border:1px solid var(--dd-border);background:#fff;color:var(--dd-danger-text);display:grid;place-items:center}
+    .ib{width:40px;height:40px;border-radius:50%;border:1px solid var(--dd-border);background:var(--dd-surface);color:var(--dd-danger-text);display:grid;place-items:center}
     @media (max-width:760px){.g{grid-template-columns:1fr}}
   `],
 })
