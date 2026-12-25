@@ -62,3 +62,39 @@ button { font: inherit; cursor: pointer; }
   &:hover { filter: brightness(0.95); }
   &--ghost { background: var(--dd-primary-soft); color:var(--dd-primary-text); }
 }
+
+// Dropdowns: one consistent look everywhere (custom chevron, brand focus ring, readable option list).
+// Component styles set size/border/radius; this supplies what the native control lacks.
+select {
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+  color: var(--dd-text);
+  font: inherit;
+  background-color: #fff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23666670' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 14px center !important;
+  background-size: 12px 8px !important;
+  padding-right: 38px !important;
+  text-overflow: ellipsis;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  accent-color: var(--dd-primary);
+
+  &:hover:not(:disabled) { border-color: #d9d9de; }
+  &:focus-visible {
+    outline: none;
+    border-color: var(--dd-primary-strong);
+    box-shadow: 0 0 0 3px var(--dd-primary-soft);
+  }
+  &:disabled { cursor: not-allowed; opacity: 0.6; background-color: #f7f7f9; }
+
+  option {
+    padding: 8px 12px;
+    background: #fff;
+    color: var(--dd-text);
+    font-weight: 500;
+  }
+  option:checked { background: var(--dd-primary-soft); color: var(--dd-primary-text); }
+  option:disabled { color: #9a9aa3; }
+}
