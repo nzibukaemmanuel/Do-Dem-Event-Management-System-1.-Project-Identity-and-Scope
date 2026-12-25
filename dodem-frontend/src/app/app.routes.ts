@@ -54,6 +54,7 @@ export const routes: Routes = [
       { path: 'check-in', title: 'Check-in · Do-Dem', data: { title: 'Check-in', subtitle: 'Scan tickets at the door' }, loadComponent: () => import('./features/check-in/check-in').then(m => m.CheckInComponent) },
       { path: 'settings', title: 'Settings · Do-Dem', data: { title: 'Settings' }, loadComponent: () => import('./features/settings/settings').then(m => m.SettingsComponent) },
       { path: 'admin/currencies', title: 'Currencies · Do-Dem', canActivate: [roleGuard('ADMIN')], data: { title: 'Currencies', subtitle: 'Exchange rates for multi-currency events' }, loadComponent: () => import('./features/admin/currencies').then(m => m.CurrenciesComponent) },
+      { path: 'admin/clients', title: 'Clients · Do-Dem', canActivate: [roleGuard('ADMIN')], data: { title: 'Clients', subtitle: 'Event owners on the platform' }, loadComponent: () => import('./features/admin/clients').then(m => m.ClientsComponent) },
       { path: 'admin/users', title: 'Users · Do-Dem', canActivate: [roleGuard('ADMIN')], data: { title: 'Users', subtitle: 'Manage accounts and roles' }, loadComponent: () => import('./features/admin/users').then(m => m.UsersComponent) },
     ],
   },
