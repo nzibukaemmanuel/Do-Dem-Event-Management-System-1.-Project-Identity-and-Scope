@@ -35,7 +35,9 @@ public class UserService {
     public void changePassword(AuthUser a, ChangePasswordRequest r) {
         User u = get(a.id());
         if (!encoder.matches(r.currentPassword(), u.getPasswordHash())) throw ApiException.badRequest("Current password is incorrect");
+        if (r.newPassword().equals(r.currentPassword())) throw ApiException.badRequest("Choose a password different from the current one");
         u.setPasswordHash(encoder.encode(r.newPassword()));
+        u.setMustChangePassword(false);
         audit.log(a.id(), "PASSWORD_CHANGED", "User", u.getId(), null);
     }
 
@@ -48,13 +50,14 @@ public class UserService {
         requireTeamRole(r.role());
         String email = r.email().trim().toLowerCase();
         if (users.existsByEmailIgnoreCase(email)) throw ApiException.conflict("An account with this email already exists");
-        String password = TemporaryPassword.generate();
+        String password = r.password() == null ? TemporaryPassword.generate() : r.password();
         User u = new User();
         u.setEmail(email);
         u.setFullName(r.fullName().trim());
         u.setPhone(r.phone() == null || r.phone().isBlank() ? null : r.phone().trim());
         u.setPasswordHash(encoder.encode(password));
         u.setRole(r.role());
+        u.setMustChangePassword(true);
         users.save(u);
         audit.log(admin.id(), "STAFF_CREATED", "User", u.getId(), r.role().name());
         return new CreatedStaff(UserDto.of(u), password);

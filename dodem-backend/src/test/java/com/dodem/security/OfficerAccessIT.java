@@ -43,6 +43,17 @@ class OfficerAccessIT {
     }
 
     @Test
+    void aTemporaryPasswordOnlyAllowsOwnAccountCalls() throws Exception {
+        User u = new User();
+        u.setEmail(UUID.randomUUID() + "@t.test"); u.setFullName("Test"); u.setPasswordHash("x"); u.setRole(Role.ADMIN);
+        users.save(u);
+        String token = jwt.issue(new AuthUser(u.getId(), u.getEmail(), u.getRole(), true));
+        assertThat(get("/api/events", token)).isEqualTo(403);
+        assertThat(get("/api/admin/users", token)).isEqualTo(403);
+        assertThat(get("/api/users/me", token)).isEqualTo(200);
+    }
+
+    @Test
     void everyPositionReachesExactlyItsOwnAreas() throws Exception {
         for (var entry : EXPECTED.entrySet()) {
             User u = new User();

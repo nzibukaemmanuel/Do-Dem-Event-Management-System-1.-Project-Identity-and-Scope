@@ -21,9 +21,9 @@ import { ZonedDatePipe } from '../../shared/pipes/zoned-date.pipe';
     @if (!events().length) {<div class="card"><dd-empty icon="calendar" title="No events yet" text="This organizer has not created an event."/></div>}
     @for (e of events(); track e.id) {
       <section class="card">
-        <div class="head"><div><h3>{{ e.title }} <dd-badge [value]="e.lifecycle"/></h3>
+        <div class="head"><div><h3>@if (canOpen()) {<a [routerLink]="['/app/events', e.id]">{{ e.title }}</a>} @else {{{ e.title }}} <dd-badge [value]="e.lifecycle"/></h3>
             <div class="sub">{{ e.startAt | zdate:'EEE, MMM d, y · h:mm a':e.timezone }}@if (e.location) { · {{ e.location }}}</div></div>
-          @if (canOpen()) {<a class="btn ghost" [routerLink]="['/app/events', e.id]" [attr.aria-label]="'Manage ' + e.title">Manage event</a>}</div>
+          @if (canOpen()) {<a class="btn ghost" [routerLink]="['/app/events', e.id]" [attr.aria-label]="'Manage ' + e.title">Open event</a>}</div>
         <h4>Event team</h4>
         @if (!e.team.length) {<p class="sub">No team members yet.</p>}
         <ul>@for (s of e.team; track s.userId) {<li><strong>{{ s.fullName }}</strong> <span class="sub">{{ s.email }}</span></li>}</ul>

@@ -4,7 +4,7 @@ import { DatePipe } from '@angular/common';
 import { ZonedDatePipe } from '../../shared/pipes/zoned-date.pipe';
 import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { EventDto, TicketType } from '../../core/models/api.models';
+import { EventDto, Role, TicketType } from '../../core/models/api.models';
 import { ApiService } from '../../core/services/api.service';
 import { errorMessage } from '../../core/services/error.util';
 import { ToastService } from '../../core/services/toast.service';
@@ -15,15 +15,18 @@ import { TicketTypesComponent } from '../tickets/ticket-types';
 import { CancelEventModalComponent } from './cancel-event-modal';
 import { ActivitiesComponent } from './event-activities';
 import { EventAttendeesComponent } from './event-attendees';
+import { EventRecordsComponent } from './event-records';
 import { EventActions, PublicConfig } from './event-helpers';
 import { EventStaffComponent } from './event-staff';
 
-type Tab = 'overview' | 'tickets' | 'attendees' | 'staff' | 'schedule';
+type Tab = 'overview' | 'tickets' | 'attendees' | 'staff' | 'schedule' | 'bookings' | 'feedback' | 'gallery';
+
+const TAB_ACCESS: Partial<Record<Tab, Role[]>> = { attendees: ACCESS.attendees, bookings: ACCESS.bookingView, feedback: ACCESS.promotion, gallery: ACCESS.promotion };
 
 @Component({
   selector: 'dd-event-detail',
   imports: [ZonedDatePipe, RouterLink, DatePipe, MoneyPipe, BadgeComponent, LoadingComponent, IconComponent, TicketTypesComponent, ActivitiesComponent,
-    EventAttendeesComponent, EventStaffComponent, CancelEventModalComponent],
+    EventAttendeesComponent, EventRecordsComponent, EventStaffComponent, CancelEventModalComponent],
   template: `
   @if (loading()) {<dd-loading/>}
   @else if (error()) {<div class="dd-card err" role="alert">{{ error() }} <button class="dd-btn dd-btn--ghost" (click)="load()">Retry</button> <a class="dd-btn dd-btn--ghost" routerLink="/app/events">Back to events</a></div>}
@@ -83,6 +86,9 @@ type Tab = 'overview' | 'tickets' | 'attendees' | 'staff' | 'schedule';
         }
         @case ('tickets') {<dd-ticket-types [eventId]="e.id" [timezone]="e.timezone" [currency]="e.currency" (changed)="refreshStats()"/>}
         @case ('attendees') {<dd-event-attendees [eventId]="e.id"/>}
+        @case ('bookings') {<dd-event-records kind="bookings" [eventId]="e.id"/>}
+        @case ('feedback') {<dd-event-records kind="feedback" [eventId]="e.id"/>}
+        @case ('gallery') {<dd-event-records kind="gallery" [eventId]="e.id"/>}
         @case ('staff') {<dd-event-staff [eventId]="e.id"/>}
         @case ('schedule') {<dd-activities [eventId]="e.id" [timezone]="e.timezone" [defaultStart]="e.startAt"/>}
       }
@@ -130,7 +136,8 @@ export class EventDetailComponent implements OnInit {
   tabs = [
     { id: 'overview', label: 'Overview' }, { id: 'tickets', label: 'Tickets' }, { id: 'attendees', label: 'Attendees' },
     { id: 'staff', label: 'Staff' }, { id: 'schedule', label: 'Schedule' },
-  ].filter(t => t.id === 'overview' || this.auth.hasRole(...(t.id === 'attendees' ? ACCESS.attendees : ACCESS.eventManage))) as { id: Tab; label: string }[];
+    { id: 'bookings', label: 'Bookings' }, { id: 'feedback', label: 'Feedback' }, { id: 'gallery', label: 'Gallery' },
+  ].filter(t => t.id === 'overview' || this.auth.hasRole(...(TAB_ACCESS[t.id as Tab] ?? ACCESS.eventManage))) as { id: Tab; label: string }[];
   pct = computed(() => { const e = this.ev(); return e && e.capacity ? Math.min(100, Math.round(e.ticketsSold / e.capacity * 100)) : 0; });
   revenue = computed(() => this.types().reduce((s, t) => s + (t.revenue ?? 0), 0));
   publicLink = computed(() => `${location.origin}/events/${this.id()}`);

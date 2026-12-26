@@ -2,7 +2,7 @@ export type Role = 'ADMIN' | 'ORGANIZER' | 'ATTENDEE' | 'STAFF' | 'OPERATIONS' |
 
 export interface PageDto<T> { content: T[]; page: number; size: number; totalElements: number; totalPages: number; }
 
-export interface User { id: number; email: string; fullName: string; phone?: string; avatarUrl?: string; role: Role; enabled: boolean; }
+export interface User { id: number; email: string; fullName: string; phone?: string; avatarUrl?: string; role: Role; enabled: boolean; mustChangePassword?: boolean; }
 export interface Client { userId: number; clientId: number | null; companyName: string; contactName: string; email: string; phone?: string; website?: string; country?: string; address?: string; notes?: string; enabled: boolean; since: string; events: number; upcomingEvents: number; ticketsSold: number; revenue: number; }
 export interface CreatedClient { client: Client; temporaryPassword: string; }
 export interface ClientEvent { id: number; title: string; lifecycle: Lifecycle; startAt: string; endAt: string; timezone: string; location?: string; team: StaffMember[]; activities: Activity[]; }

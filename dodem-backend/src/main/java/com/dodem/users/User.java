@@ -19,6 +19,7 @@ public class User {
     @Convert(converter = RoleConverter.class)
     @Column(name = "role_id", nullable = false) private Role role;
     private boolean enabled = true;
+    @Column(name = "must_change_password") private boolean mustChangePassword;
     @Column(name = "created_at", updatable = false) private Instant createdAt = Instant.now();
     @Column(name = "updated_at") private Instant updatedAt = Instant.now();
 
