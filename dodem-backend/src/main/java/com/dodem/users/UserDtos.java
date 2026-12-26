@@ -13,6 +13,12 @@ public final class UserDtos {
     public record UpdateProfileRequest(@NotBlank @Size(max = 150) String fullName, @Size(max = 30) String phone) {}
     public record ChangePasswordRequest(@NotBlank String currentPassword,
                                         @NotBlank @Size(min = 8, max = 72) String newPassword) {}
+    public record CreateStaffRequest(@NotBlank @Size(max = 150) String fullName,
+                                     @NotBlank @Email @Size(max = 255) String email,
+                                     @Size(max = 30) String phone,
+                                     @NotNull Role role) {}
+    /** Returned once on creation: the temporary password is stored only hashed and never shown again. */
+    public record CreatedStaff(UserDto user, String temporaryPassword) {}
     public record SetRoleRequest(@NotNull Role role) {}
     public record SetEnabledRequest(boolean enabled) {}
 }

@@ -199,6 +199,7 @@ public class EventService {
     public void removeStaff(Long eventId, Long userId, AuthUser u) {
         requireOwned(eventId, u);
         staff.deleteById(new EventStaff.Key(eventId, userId));
+        activities.findByEventIdOrderByStartsAtAsc(eventId).forEach(a -> a.getStaffIds().remove(userId));
         audit.log(u.id(), "STAFF_REMOVED", "Event", eventId, String.valueOf(userId));
     }
 
@@ -206,7 +207,7 @@ public class EventService {
     @Transactional(readOnly = true)
     public List<ActivityDto> activities(Long eventId, AuthUser u) {
         requireOwned(eventId, u);
-        return activities.findByEventIdOrderByStartsAtAsc(eventId).stream().map(EventService::dto).toList();
+        return activities.findByEventIdOrderByStartsAtAsc(eventId).stream().map(this::dto).toList();
     }
 
     public ActivityDto addActivity(Long eventId, AuthUser u, ActivityRequest r) {
@@ -214,6 +215,7 @@ public class EventService {
         EventActivity a = new EventActivity();
         a.setEventId(eventId);
         fill(a, r);
+        assign(a, r.staffIds());
         return dto(activities.save(a));
     }
 
@@ -221,6 +223,7 @@ public class EventService {
         requireOwned(eventId, u);
         EventActivity a = activities.findById(id).filter(x -> x.getEventId().equals(eventId)).orElseThrow(() -> ApiException.notFound("Activity"));
         fill(a, r);
+        assign(a, r.staffIds());
         return dto(a);
     }
 
@@ -234,8 +237,20 @@ public class EventService {
         a.setTitle(r.title().trim()); a.setDescription(r.description()); a.setStartsAt(r.startsAt()); a.setEndsAt(r.endsAt());
     }
 
-    private static ActivityDto dto(EventActivity a) {
-        return new ActivityDto(a.getId(), a.getEventId(), a.getTitle(), a.getDescription(), a.getStartsAt(), a.getEndsAt());
+    /** Only people already on the event's team can be put on one of its activities. */
+    private void assign(EventActivity a, java.util.Set<Long> ids) {
+        if (ids == null) return;
+        if (!ids.stream().allMatch(id -> id != null && staff.existsByEventIdAndUserId(a.getEventId(), id)))
+            throw ApiException.badRequest("Activities can only be assigned to this event's team members");
+        a.getStaffIds().clear();
+        a.getStaffIds().addAll(ids);
+    }
+
+    private ActivityDto dto(EventActivity a) {
+        List<StaffDto> team = users.findAllById(a.getStaffIds()).stream()
+            .map(x -> new StaffDto(x.getId(), x.getEmail(), x.getFullName()))
+            .sorted(java.util.Comparator.comparing(StaffDto::fullName, String.CASE_INSENSITIVE_ORDER)).toList();
+        return new ActivityDto(a.getId(), a.getEventId(), a.getTitle(), a.getDescription(), a.getStartsAt(), a.getEndsAt(), team);
     }
 
     // ---------- helpers ----------
