@@ -20,6 +20,9 @@ public class ClientController {
 
     @GetMapping("/{userId}") public ClientDto get(@PathVariable Long userId) { return service.get(userId); }
 
+    @GetMapping("/{userId}/events")
+    public List<ClientEventDto> events(@PathVariable Long userId) { return service.events(CurrentUser.require(), userId); }
+
     @PostMapping @ResponseStatus(HttpStatus.CREATED)
     public CreatedClient create(@Valid @RequestBody CreateClientRequest r) { return service.create(CurrentUser.require(), r); }
 

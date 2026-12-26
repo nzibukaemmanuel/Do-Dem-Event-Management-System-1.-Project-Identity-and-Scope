@@ -3,13 +3,15 @@ package com.dodem.clients;
 import com.dodem.clients.ClientDtos.*;
 import com.dodem.common.ApiException;
 import com.dodem.common.AuditService;
+import com.dodem.common.TemporaryPassword;
+import com.dodem.events.EventRepository;
+import com.dodem.events.EventService;
 import com.dodem.security.AuthUser;
 import com.dodem.users.Role;
 import com.dodem.users.User;
 import com.dodem.users.UserRepository;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.security.SecureRandom;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -21,14 +23,13 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 @Transactional
 public class ClientService {
-    private static final String ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
-    private static final SecureRandom RANDOM = new SecureRandom();
-
     private final ClientRepository clients;
     private final UserRepository users;
     private final PasswordEncoder encoder;
     private final AuditService audit;
     private final JdbcTemplate jdbc;
+    private final EventRepository events;
+    private final EventService eventService;
 
     @Transactional(readOnly = true)
     public List<ClientDto> list() {
@@ -43,10 +44,19 @@ public class ClientService {
         return dto(u, clients.findByUserId(userId).orElse(null));
     }
 
+    @Transactional(readOnly = true)
+    public List<ClientEventDto> events(AuthUser admin, Long userId) {
+        organizer(userId);
+        return events.findByOrganizerIdOrderByStartAtDesc(userId).stream()
+            .map(e -> new ClientEventDto(e.getId(), e.getTitle(), e.lifecycle(), e.getStartAt(), e.getEndAt(), e.getTimezone(),
+                e.getLocation(), eventService.staff(e.getId(), admin), eventService.activities(e.getId(), admin)))
+            .toList();
+    }
+
     public CreatedClient create(AuthUser admin, CreateClientRequest r) {
         String email = r.email().trim().toLowerCase();
         if (users.existsByEmailIgnoreCase(email)) throw ApiException.conflict("An account with this email already exists");
-        String password = temporaryPassword();
+        String password = TemporaryPassword.generate();
         User u = new User();
         u.setEmail(email); u.setFullName(r.contactName().trim()); u.setPhone(blank(r.phone()));
         u.setPasswordHash(encoder.encode(password)); u.setRole(Role.ORGANIZER);
@@ -83,12 +93,6 @@ public class ClientService {
     }
 
     private static String blank(String s) { return s == null || s.isBlank() ? null : s.trim(); }
-
-    private static String temporaryPassword() {
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < 14; i++) sb.append(ALPHABET.charAt(RANDOM.nextInt(ALPHABET.length())));
-        return sb.append("#7").toString();
-    }
 
     /** Numbers come straight from the database: events, tickets that exist, and confirmed paid bookings at their frozen rate. */
     private ClientDto dto(User u, Client c) {

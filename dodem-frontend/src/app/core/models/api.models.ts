@@ -5,6 +5,8 @@ export interface PageDto<T> { content: T[]; page: number; size: number; totalEle
 export interface User { id: number; email: string; fullName: string; phone?: string; avatarUrl?: string; role: Role; enabled: boolean; }
 export interface Client { userId: number; clientId: number | null; companyName: string; contactName: string; email: string; phone?: string; website?: string; country?: string; address?: string; notes?: string; enabled: boolean; since: string; events: number; upcomingEvents: number; ticketsSold: number; revenue: number; }
 export interface CreatedClient { client: Client; temporaryPassword: string; }
+export interface ClientEvent { id: number; title: string; lifecycle: Lifecycle; startAt: string; endAt: string; timezone: string; location?: string; team: StaffMember[]; activities: Activity[]; }
+export interface CreatedStaff { user: User; temporaryPassword: string; }
 export interface AuthResponse { accessToken: string; refreshToken: string; expiresIn: number; user: User; }
 
 export interface Category { id: number; name: string; slug: string; }
@@ -38,7 +40,7 @@ export interface EventRequest {
 export interface ExchangeRate { currency: string; rateToBase: number; updatedAt: string; autoUpdate: boolean; source: string; }
 export interface CurrencyOverview { base: string; rates: ExchangeRate[]; feedEnabled: boolean; }
 export interface StaffMember { userId: number; email: string; fullName: string; }
-export interface Activity { id: number; eventId: number; title: string; description?: string; startsAt: string; endsAt?: string; }
+export interface Activity { id: number; eventId: number; title: string; description?: string; startsAt: string; endsAt?: string; team: StaffMember[]; }
 
 export type BookingStatus = 'PENDING' | 'CONFIRMED' | 'CANCELLED' | 'EXPIRED' | 'REFUNDED';
 export type PaymentStatus = 'PENDING' | 'SUCCESSFUL' | 'FAILED' | 'REFUNDED' | 'PARTIALLY_REFUNDED';

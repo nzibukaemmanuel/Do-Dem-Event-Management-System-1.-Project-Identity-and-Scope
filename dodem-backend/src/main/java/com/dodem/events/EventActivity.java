@@ -15,4 +15,8 @@ public class EventActivity {
     private String description;
     @Column(name = "starts_at", nullable = false) private Instant startsAt;
     @Column(name = "ends_at") private Instant endsAt;
+    @ElementCollection
+    @CollectionTable(name = "activity_staff", joinColumns = @JoinColumn(name = "activity_id"))
+    @Column(name = "user_id", nullable = false)
+    private java.util.Set<Long> staffIds = new java.util.HashSet<>();
 }
