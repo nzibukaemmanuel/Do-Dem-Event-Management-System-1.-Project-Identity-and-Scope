@@ -1,5 +1,6 @@
 package com.dodem.tickets;
 
+import com.dodem.security.Allow;
 import com.dodem.security.CurrentUser;
 import com.dodem.tickets.TicketDtos.*;
 import jakarta.validation.Valid;
@@ -12,10 +13,11 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
-@PreAuthorize("hasAnyRole('ADMIN','ORGANIZER')")
+@PreAuthorize(Allow.EVENT_MANAGE)
 public class TicketTypeController {
     private final TicketTypeService service;
 
+    @PreAuthorize(Allow.EVENT_VIEW)
     @GetMapping("/api/events/{eventId}/ticket-types")
     public List<TicketTypeDto> list(@PathVariable Long eventId) { return service.list(eventId, CurrentUser.require()); }
 

@@ -1,3 +1,5 @@
+import { AuthService } from '../../core/authentication/auth.service';
+import { ACCESS } from '../../core/models/roles';
 import { DatePipe } from '@angular/common';
 import { ZonedDatePipe } from '../../shared/pipes/zoned-date.pipe';
 import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
@@ -34,12 +36,13 @@ type Tab = 'overview' | 'tickets' | 'attendees' | 'staff' | 'schedule';
           <p class="m"><dd-icon name="calendar" [size]="14"/> {{ e.startAt | zdate:'EEE, MMM d, y · h:mm a':e.timezone }} - {{ e.endAt | zdate:'h:mm a':e.timezone }}</p>
           @if (e.location) {<p class="m"><dd-icon name="pin" [size]="14"/> {{ e.location }}</p>}</div>
         <div class="acts">
-          <a class="dd-btn dd-btn--ghost" [routerLink]="['/app/events', e.id, 'edit']">Edit</a>
-          @if (e.status === 'DRAFT') {<button class="dd-btn" (click)="publish()" [disabled]="busy()">Publish</button>}
-          @if (e.status === 'PUBLISHED' && e.lifecycle === 'UPCOMING') {<button class="dd-btn dd-btn--ghost" (click)="unpublish()" [disabled]="busy()">Unpublish</button>}
-          <button class="dd-btn dd-btn--ghost" (click)="duplicate()" [disabled]="busy()">Duplicate</button>
-          @if (e.lifecycle !== 'CANCELLED' && e.lifecycle !== 'COMPLETED') {<button class="dd-btn dd-btn--ghost warn" (click)="cancelOpen.set(true)" [disabled]="busy()">Cancel event</button>}
-          @if (e.ticketsSold === 0) {<button class="dd-btn dd-btn--ghost warn" (click)="remove()" [disabled]="busy()">Delete</button>}
+          @if (can.manage) {<a class="dd-btn dd-btn--ghost" [routerLink]="['/app/events', e.id, 'edit']">Edit</a>}
+          @if (can.feature) {<button class="dd-btn dd-btn--ghost" (click)="feature()" [disabled]="busy()">{{ e.featured ? 'Remove from featured' : 'Feature' }}</button>}
+          @if (can.manage && e.status === 'DRAFT') {<button class="dd-btn" (click)="publish()" [disabled]="busy()">Publish</button>}
+          @if (can.manage && e.status === 'PUBLISHED' && e.lifecycle === 'UPCOMING') {<button class="dd-btn dd-btn--ghost" (click)="unpublish()" [disabled]="busy()">Unpublish</button>}
+          @if (can.own) {<button class="dd-btn dd-btn--ghost" (click)="duplicate()" [disabled]="busy()">Duplicate</button>}
+          @if (can.own && e.lifecycle !== 'CANCELLED' && e.lifecycle !== 'COMPLETED') {<button class="dd-btn dd-btn--ghost warn" (click)="cancelOpen.set(true)" [disabled]="busy()">Cancel event</button>}
+          @if (can.own && e.ticketsSold === 0) {<button class="dd-btn dd-btn--ghost warn" (click)="remove()" [disabled]="busy()">Delete</button>}
         </div>
       </div>
       <div class="stats">
@@ -110,6 +113,8 @@ type Tab = 'overview' | 'tickets' | 'attendees' | 'staff' | 'schedule';
 export class EventDetailComponent implements OnInit {
   private api = inject(ApiService);
   private actions = inject(EventActions);
+  private auth = inject(AuthService);
+  can = { own: this.auth.hasRole(...ACCESS.eventOwn), manage: this.auth.hasRole(...ACCESS.eventManage), feature: this.auth.hasRole(...ACCESS.eventFeature) };
   private router = inject(Router);
   private toast = inject(ToastService);
   private baseCurrency = inject(PublicConfig).currency;
@@ -122,10 +127,10 @@ export class EventDetailComponent implements OnInit {
   loading = signal(true); error = signal(''); busy = signal(false);
   tab = signal<Tab>('overview');
   cancelOpen = signal(false);
-  tabs: { id: Tab; label: string }[] = [
+  tabs = [
     { id: 'overview', label: 'Overview' }, { id: 'tickets', label: 'Tickets' }, { id: 'attendees', label: 'Attendees' },
     { id: 'staff', label: 'Staff' }, { id: 'schedule', label: 'Schedule' },
-  ];
+  ].filter(t => t.id === 'overview' || this.auth.hasRole(...(t.id === 'attendees' ? ACCESS.attendees : ACCESS.eventManage))) as { id: Tab; label: string }[];
   pct = computed(() => { const e = this.ev(); return e && e.capacity ? Math.min(100, Math.round(e.ticketsSold / e.capacity * 100)) : 0; });
   revenue = computed(() => this.types().reduce((s, t) => s + (t.revenue ?? 0), 0));
   publicLink = computed(() => `${location.origin}/events/${this.id()}`);
@@ -146,6 +151,7 @@ export class EventDetailComponent implements OnInit {
   }
 
   private async act(p: Promise<EventDto | boolean | null>) { this.busy.set(true); const r = await p; this.busy.set(false); if (r) this.refreshStats(); }
+  feature() { return this.act(this.actions.feature(this.ev()!)); }
   publish() { return this.act(this.actions.publish(this.ev()!)); }
   unpublish() { return this.act(this.actions.unpublish(this.ev()!)); }
   async duplicate() {

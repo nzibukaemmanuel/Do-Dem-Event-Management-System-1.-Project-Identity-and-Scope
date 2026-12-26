@@ -18,7 +18,8 @@ export class AuthService {
   readonly user = computed(() => this.state()?.user ?? null);
   readonly isLoggedIn = computed(() => !!this.state());
   readonly role = computed(() => this.user()?.role ?? null);
-  readonly isStaffSide = computed(() => ['ADMIN', 'ORGANIZER'].includes(this.role() ?? ''));
+  /** Organizers and officers; check-in officers only get the door screen. */
+  readonly isStaffSide = computed(() => !['ATTENDEE', 'STAFF', null].includes(this.role()));
 
   get accessToken(): string | null { return this.state()?.accessToken ?? null; }
   get refreshToken(): string | null { return this.state()?.refreshToken ?? null; }
@@ -29,6 +30,11 @@ export class AuthService {
     switch (role) {
       case 'ADMIN': case 'ORGANIZER': return '/app/dashboard';
       case 'STAFF': return '/app/check-in';
+      case 'OPERATIONS': return '/app/events';
+      case 'FINANCE': return '/app/financials';
+      case 'SUPPORT': return '/app/bookings';
+      case 'CLIENT_RELATIONS': return '/app/admin/clients';
+      case 'MARKETING': return '/app/gallery';
       default: return '/account';
     }
   }

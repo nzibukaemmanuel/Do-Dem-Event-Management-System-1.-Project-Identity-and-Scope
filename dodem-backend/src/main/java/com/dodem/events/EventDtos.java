@@ -31,6 +31,7 @@ public final class EventDtos {
     public record StaffRequest(@NotBlank @Email String email, @Size(max = 150) String fullName,
                                @Size(min = 8, max = 72) String password) {}
     public record StaffDto(Long userId, String email, String fullName) {}
+    public record FeaturedRequest(boolean featured) {}
 
     public record ActivityRequest(@NotBlank @Size(max = 200) String title, @Size(max = 500) String description,
                                   @NotNull Instant startsAt, Instant endsAt,

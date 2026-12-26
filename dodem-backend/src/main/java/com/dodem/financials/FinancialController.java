@@ -1,5 +1,6 @@
 package com.dodem.financials;
 
+import com.dodem.security.Allow;
 import com.dodem.common.ApiException;
 import com.dodem.common.AuditService;
 import com.dodem.common.Csv;
@@ -29,7 +30,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/financials")
 @RequiredArgsConstructor
-@PreAuthorize("hasAnyRole('ADMIN','ORGANIZER')")
+@PreAuthorize(Allow.MONEY)
 public class FinancialController {
     public record Money(String label, Long id, BigDecimal amount) {}
     public record Summary(BigDecimal totalRevenue, BigDecimal totalRefunds, BigDecimal totalExpenses, BigDecimal netRevenue, BigDecimal netProfit,
@@ -67,7 +68,7 @@ public class FinancialController {
             months.merge(k, t.getType() == TxType.REVENUE ? t.baseAmount() : t.baseAmount().negate(), BigDecimal::add);
         }
         var paySpec = payments.findAll((r, q, cb) -> cb.and(
-            u.isAdmin() ? cb.conjunction() : cb.equal(r.get("booking").get("event").get("organizer").get("id"), u.id()),
+            u.seesAllEvents() ? cb.conjunction() : cb.equal(r.get("booking").get("event").get("organizer").get("id"), u.id()),
             eventId == null ? cb.conjunction() : cb.equal(r.get("booking").get("event").get("id"), eventId)));
         BigDecimal pending = paySpec.stream().filter(p -> p.getStatus() == PaymentStatus.PENDING
             && p.getBooking().getStatus() == com.dodem.bookings.BookingStatus.PENDING).map(FinancialController::baseOf).reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -108,8 +109,8 @@ public class FinancialController {
         AuthUser u = CurrentUser.require();
         if (r.eventId() != null) {
             Event e = events.findById(r.eventId()).orElseThrow(() -> ApiException.notFound("Event"));
-            if (!u.isAdmin() && !e.getOrganizer().getId().equals(u.id())) throw ApiException.forbidden("You do not manage this event");
-        } else if (!u.isAdmin()) throw ApiException.badRequest("Select the event this expense belongs to");
+            if (!u.seesAllEvents() && !e.getOrganizer().getId().equals(u.id())) throw ApiException.forbidden("You do not manage this event");
+        } else if (!u.seesAllEvents()) throw ApiException.badRequest("Select the event this expense belongs to");
         FinancialTransaction t = new FinancialTransaction();
         if (r.eventId() != null) {   // an event's expenses are entered in the event's own currency
             String cur = currencies.effective(events.findById(r.eventId()).orElseThrow().getCurrency());
@@ -126,7 +127,7 @@ public class FinancialController {
     public void deleteExpense(@PathVariable Long id) {
         AuthUser u = CurrentUser.require();
         FinancialTransaction t = txs.findById(id).filter(x -> x.getType() == TxType.EXPENSE).orElseThrow(() -> ApiException.notFound("Expense"));
-        if (!u.isAdmin()) {
+        if (!u.seesAllEvents()) {
             Event e = t.getEventId() == null ? null : events.findById(t.getEventId()).orElse(null);
             if (e == null || !e.getOrganizer().getId().equals(u.id())) throw ApiException.forbidden("You do not manage this expense");
         }
@@ -137,7 +138,7 @@ public class FinancialController {
     private List<FinancialTransaction> load(AuthUser u, LocalDate from, LocalDate to, Long eventId, TxType type) {
         Instant f = (from == null ? LocalDate.of(2000, 1, 1) : from).atStartOfDay().toInstant(ZoneOffset.UTC);
         Instant t = (to == null ? LocalDate.now().plusYears(5) : to.plusDays(1)).atStartOfDay().toInstant(ZoneOffset.UTC);
-        List<FinancialTransaction> list = u.isAdmin() ? txs.inRangeAll(f, t) : txs.inRangeForOrganizer(u.id(), f, t);
+        List<FinancialTransaction> list = u.seesAllEvents() ? txs.inRangeAll(f, t) : txs.inRangeForOrganizer(u.id(), f, t);
         return list.stream().filter(x -> eventId == null || eventId.equals(x.getEventId())).filter(x -> type == null || x.getType() == type)
             .sorted(Comparator.comparing(FinancialTransaction::getOccurredAt).reversed()).toList();
     }

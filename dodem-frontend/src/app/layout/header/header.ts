@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, DestroyRef, ElementRef, HostListener, computed, inject, input, output, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Subject, debounceTime, distinctUntilChanged, of, switchMap } from 'rxjs';
+import { ROLE_LABELS } from '../../core/models/roles';
 import { AuthService } from '../../core/authentication/auth.service';
 import { AppNotification, SearchResults } from '../../core/models/api.models';
 import { ApiService } from '../../core/services/api.service';
@@ -19,6 +20,7 @@ import { ThemeToggleComponent } from '../../shared/components/theme-toggle';
     <div class="actions">
       <dd-theme-toggle />
       @if (auth.isStaffSide()) {
+        @if (auth.hasRole('ADMIN', 'ORGANIZER')) {
         <div class="search">
           <dd-icon name="search" [size]="16" />
           <input type="search" placeholder="Search anything" [value]="q()" (input)="onSearch($any($event.target).value)" (focus)="showResults.set(true)" aria-label="Search" />
@@ -29,6 +31,7 @@ import { ThemeToggleComponent } from '../../shared/components/theme-toggle';
               @if (r.bookings.length) {<h6>Bookings</h6>@for (b of r.bookings; track b.id) {<a (click)="go('/app/bookings', b.title)">{{ b.title }}<small>{{ b.subtitle }}</small></a>}}
             </div>}
         </div>
+        }
         <div class="rel">
           <button class="round" (click)="toggleNotifs($event)" aria-label="Notifications"><dd-icon name="bell" [size]="18" />@if (unread() > 0) {<i class="dot">{{ unread() > 9 ? '9+' : unread() }}</i>}</button>
           @if (notifOpen()) {
@@ -98,7 +101,7 @@ export class HeaderComponent {
   unread = signal(0);
   private search$ = new Subject<string>();
   initials = computed(() => (this.auth.user()?.fullName ?? '?').split(' ').map(p => p[0]).slice(0, 2).join('').toUpperCase());
-  roleLabel = computed(() => { const r = this.auth.role() ?? ''; return r.charAt(0) + r.slice(1).toLowerCase(); });
+  roleLabel = computed(() => { const r = this.auth.role(); return r ? ROLE_LABELS[r] : ''; });
 
   constructor() {
     this.search$.pipe(debounceTime(250), distinctUntilChanged(),

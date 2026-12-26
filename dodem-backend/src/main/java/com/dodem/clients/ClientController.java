@@ -1,7 +1,9 @@
 package com.dodem.clients;
 
+import com.dodem.security.Allow;
 import com.dodem.clients.ClientDtos.*;
 import com.dodem.security.CurrentUser;
+import com.dodem.users.UserDtos.SetEnabledRequest;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -11,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
-@PreAuthorize("hasRole('ADMIN')")
+@PreAuthorize(Allow.CLIENTS)
 @RequestMapping("/api/admin/clients")
 public class ClientController {
     private final ClientService service;
@@ -25,6 +27,11 @@ public class ClientController {
 
     @PostMapping @ResponseStatus(HttpStatus.CREATED)
     public CreatedClient create(@Valid @RequestBody CreateClientRequest r) { return service.create(CurrentUser.require(), r); }
+
+    @PutMapping("/{userId}/enabled")
+    public ClientDto enabled(@PathVariable Long userId, @RequestBody SetEnabledRequest r) {
+        return service.setEnabled(CurrentUser.require(), userId, r.enabled());
+    }
 
     @PutMapping("/{userId}")
     public ClientDto update(@PathVariable Long userId, @Valid @RequestBody UpdateClientRequest r) {
