@@ -33,6 +33,8 @@ public final class EventDtos {
     public record StaffDto(Long userId, String email, String fullName) {}
 
     public record ActivityRequest(@NotBlank @Size(max = 200) String title, @Size(max = 500) String description,
-                                  @NotNull Instant startsAt, Instant endsAt) {}
-    public record ActivityDto(Long id, Long eventId, String title, String description, Instant startsAt, Instant endsAt) {}
+                                  @NotNull Instant startsAt, Instant endsAt,
+                                  java.util.Set<Long> staffIds) {}   // null = leave assignments as they are
+    public record ActivityDto(Long id, Long eventId, String title, String description, Instant startsAt, Instant endsAt,
+                              java.util.List<StaffDto> team) {}
 }

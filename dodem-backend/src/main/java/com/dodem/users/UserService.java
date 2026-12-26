@@ -2,6 +2,7 @@ package com.dodem.users;
 
 import com.dodem.common.ApiException;
 import com.dodem.common.AuditService;
+import com.dodem.common.TemporaryPassword;
 import com.dodem.security.AuthUser;
 import com.dodem.users.UserDtos.*;
 import java.util.List;
@@ -39,10 +40,31 @@ public class UserService {
     }
 
     @Transactional(readOnly = true)
-    public List<UserDto> all() { return users.findAll().stream().map(UserDto::of).toList(); }
+    public List<UserDto> team() {
+        return users.findAll().stream().filter(u -> u.getRole().isTeam()).map(UserDto::of).toList();
+    }
+
+    public CreatedStaff createStaff(AuthUser admin, CreateStaffRequest r) {
+        requireTeamRole(r.role());
+        String email = r.email().trim().toLowerCase();
+        if (users.existsByEmailIgnoreCase(email)) throw ApiException.conflict("An account with this email already exists");
+        String password = TemporaryPassword.generate();
+        User u = new User();
+        u.setEmail(email);
+        u.setFullName(r.fullName().trim());
+        u.setPhone(r.phone() == null || r.phone().isBlank() ? null : r.phone().trim());
+        u.setPasswordHash(encoder.encode(password));
+        u.setRole(r.role());
+        users.save(u);
+        audit.log(admin.id(), "STAFF_CREATED", "User", u.getId(), r.role().name());
+        return new CreatedStaff(UserDto.of(u), password);
+    }
 
     public UserDto setRole(AuthUser admin, Long id, Role role) {
+        requireTeamRole(role);
+        if (admin.id().equals(id)) throw ApiException.badRequest("You cannot change your own role");
         User u = get(id);
+        if (!u.getRole().isTeam()) throw ApiException.badRequest("Client accounts cannot be given a staff role");
         u.setRole(role);
         audit.log(admin.id(), "USER_ROLE_CHANGED", "User", id, role.name());
         return UserDto.of(u);
@@ -54,5 +76,9 @@ public class UserService {
         u.setEnabled(enabled);
         audit.log(admin.id(), enabled ? "USER_ENABLED" : "USER_DISABLED", "User", id, null);
         return UserDto.of(u);
+    }
+
+    private static void requireTeamRole(Role role) {
+        if (!role.isTeam()) throw ApiException.badRequest("Team members can only be admin or staff");
     }
 }

@@ -1,47 +1,80 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../core/authentication/auth.service';
-import { Role, User } from '../../core/models/api.models';
+import { CreatedStaff, Role, User } from '../../core/models/api.models';
 import { ApiService } from '../../core/services/api.service';
 import { ConfirmService } from '../../core/services/confirm.service';
 import { errorMessage } from '../../core/services/error.util';
 import { ToastService } from '../../core/services/toast.service';
 import { PAGE_CSS } from '../../shared/components/page-styles';
-import { EmptyStateComponent, LoadingComponent, SearchInputComponent } from '../../shared/components/ui';
+import { EmptyStateComponent, LoadingComponent, ModalComponent, SearchInputComponent } from '../../shared/components/ui';
 
 @Component({
   selector: 'dd-users',
-  imports: [FormsModule, EmptyStateComponent, LoadingComponent, SearchInputComponent],
+  imports: [FormsModule, ReactiveFormsModule, EmptyStateComponent, LoadingComponent, ModalComponent, SearchInputComponent],
   template: `
+  <p class="intro">Your internal team. Clients are not listed here.</p>
   <div class="toolbar"><dd-search-input placeholder="Search name or email" (search)="q.set($event.toLowerCase())"/>
     <div class="fld"><label for="rf">Role</label><select id="rf" [ngModel]="roleFilter()" (ngModelChange)="roleFilter.set($event)"><option value="">All roles</option>
-      @for (r of roles; track r) {<option [value]="r">{{ r }}</option>}</select></div></div>
+      @for (r of roles; track r) {<option [value]="r">{{ r }}</option>}</select></div>
+    <button class="btn" (click)="openNew()">Add staff member</button></div>
   @if (error()) {<div class="err-box">{{ error() }}<button class="btn plain" (click)="load()">Retry</button></div>}
   <div class="card flush">
     @if (loading()) {<dd-loading/>}
-    @else if (!filtered().length) {<dd-empty icon="users" title="No users found" text="Try a different search."/>}
+    @else if (!filtered().length) {<dd-empty icon="users" title="No team members found" text="Try a different search."/>}
     @else {
       <div class="tbl-wrap collapse"><table class="tbl"><thead><tr><th>User</th><th>Role</th><th>Status</th><th class="num">Enabled</th></tr></thead><tbody>
         @for (u of filtered(); track u.id) {<tr><td><strong>{{ u.fullName }}</strong>@if (u.id === me()?.id) { <span class="sub">(you)</span>}<div class="sub">{{ u.email }}</div></td>
-          <td><select class="inp rs" [class]="'r-' + u.role" [attr.aria-label]="'Role for ' + u.fullName" [ngModel]="u.role" (change)="changeRole(u, $event)">
+          <td><select class="inp rs" [class]="'r-' + u.role" [disabled]="u.id === me()?.id" [attr.aria-label]="'Role for ' + u.fullName" [ngModel]="u.role" (change)="changeRole(u, $event)">
             @for (r of roles; track r) {<option [value]="r">{{ r }}</option>}</select></td>
           <td><span class="st" [class.off]="!u.enabled">{{ u.enabled ? 'Active' : 'Disabled' }}</span></td>
           <td class="num"><button class="sw" role="switch" [attr.aria-checked]="u.enabled" [attr.aria-label]="(u.enabled ? 'Disable ' : 'Enable ') + u.fullName" [class.on]="u.enabled" (click)="toggle(u)"><span></span></button></td></tr>}
       </tbody></table></div>
       <div class="mcards">@for (u of filtered(); track u.id) {<div class="mcard"><div class="top"><div><strong>{{ u.fullName }}</strong><div class="sub">{{ u.email }}</div></div>
           <button class="sw" role="switch" [attr.aria-checked]="u.enabled" [attr.aria-label]="(u.enabled ? 'Disable ' : 'Enable ') + u.fullName" [class.on]="u.enabled" (click)="toggle(u)"><span></span></button></div>
-        <select class="inp" [attr.aria-label]="'Role for ' + u.fullName" [ngModel]="u.role" (change)="changeRole(u, $event)">@for (r of roles; track r) {<option [value]="r">{{ r }}</option>}</select>
+        <select class="inp" [disabled]="u.id === me()?.id" [attr.aria-label]="'Role for ' + u.fullName" [ngModel]="u.role" (change)="changeRole(u, $event)">@for (r of roles; track r) {<option [value]="r">{{ r }}</option>}</select>
         <span class="st" [class.off]="!u.enabled">{{ u.enabled ? 'Active' : 'Disabled' }}</span></div>}</div>
     }
-  </div>`,
-  styles: [PAGE_CSS, `.rs{width:140px;font-weight:600}.st{font-size:12px;font-weight:600;color:var(--dd-success-text)}.st.off{color:var(--dd-danger-text)}
+  </div>
+
+  <dd-modal [open]="formOpen()" title="Add staff member" [width]="480" (closed)="formOpen.set(false)">
+    <form [formGroup]="f" (ngSubmit)="save()" class="form" novalidate>
+      <div class="fld"><label for="sf-nm">Full name *</label><input id="sf-nm" class="inp" maxlength="150" formControlName="fullName" [class.bad]="bad('fullName')"/>
+        @if (bad('fullName')) {<span class="err">The name is required.</span>}</div>
+      <div class="fld"><label for="sf-em">Sign-in email *</label><input id="sf-em" class="inp" type="email" autocomplete="off" formControlName="email" [class.bad]="bad('email')"/>
+        @if (bad('email')) {<span class="err">Enter a valid email address.</span>}</div>
+      <div class="fld"><label for="sf-ph">Phone</label><input id="sf-ph" class="inp" type="tel" maxlength="30" formControlName="phone"/></div>
+      <div class="fld"><label for="sf-rl">Role *</label><select id="sf-rl" class="inp" formControlName="role">
+        @for (r of roles; track r) {<option [value]="r">{{ r }}</option>}</select>
+        <span class="hint">{{ f.controls.role.value === 'ADMIN' ? 'Full access, including managing the team and clients.' : 'Ticket check-in for the events they are assigned to.' }}</span></div>
+      <div class="row end"><button type="button" class="btn plain" (click)="formOpen.set(false)">Cancel</button>
+        <button class="btn" [disabled]="busy()">{{ busy() ? 'Saving…' : 'Create account' }}</button></div>
+    </form>
+  </dd-modal>
+
+  <dd-modal [open]="!!created()" title="Staff member added" [width]="480" (closed)="created.set(null)">
+    @if (created(); as c) {
+      <p>The account for <strong>{{ c.user.fullName }}</strong> is ready. Share these sign-in details with them. The password is shown only now.</p>
+      <dl class="cred"><dt>Email</dt><dd>{{ c.user.email }}</dd><dt>Temporary password</dt><dd><code>{{ c.temporaryPassword }}</code></dd></dl>
+      <div class="row end"><button class="btn ghost" (click)="copy(c)">Copy details</button><button class="btn" (click)="created.set(null)">Done</button></div>
+    }
+  </dd-modal>`,
+  styles: [PAGE_CSS, `.intro{margin:0 0 14px;color:var(--dd-text-muted)}.form{display:flex;flex-direction:column;gap:14px}.end{justify-content:flex-end}.hint{font-size:12px;color:var(--dd-text-muted)}
+    .cred{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;background:var(--dd-bg);border-radius:12px;padding:14px;margin:12px 0 16px}.cred dt{font-weight:600}.cred dd{margin:0;word-break:break-all}
+    .rs{width:140px;font-weight:600}.st{font-size:12px;font-weight:600;color:var(--dd-success-text)}.st.off{color:var(--dd-danger-text)}
     .sw{width:48px;height:28px;border-radius:999px;border:0;background:#d4d4da;padding:3px;position:relative;transition:background .15s}.sw span{display:block;width:22px;height:22px;border-radius:50%;background:var(--dd-surface);transition:transform .15s}
     .sw.on{background:var(--dd-success)}.sw.on span{transform:translateX(20px)}`],
 })
 export class UsersComponent {
   private api = inject(ApiService); private toast = inject(ToastService); private confirm = inject(ConfirmService);
+  private fb = inject(FormBuilder);
   me = inject(AuthService).user;
-  roles: Role[] = ['ADMIN', 'ORGANIZER', 'STAFF', 'ATTENDEE'];
+  roles: Role[] = ['ADMIN', 'STAFF'];
+  formOpen = signal(false); busy = signal(false); created = signal<CreatedStaff | null>(null);
+  f = this.fb.nonNullable.group({
+    fullName: ['', [Validators.required, Validators.maxLength(150)]], email: ['', [Validators.required, Validators.email]],
+    phone: [''], role: ['STAFF' as Role, Validators.required],
+  });
   users = signal<User[]>([]); q = signal(''); roleFilter = signal(''); loading = signal(true); error = signal('');
   filtered = computed(() => {
     const q = this.q(), r = this.roleFilter();
@@ -54,6 +87,20 @@ export class UsersComponent {
       next: l => { this.users.set(l); this.loading.set(false); },
       error: e => { this.loading.set(false); this.error.set(errorMessage(e)); this.toast.error(errorMessage(e)); },
     });
+  }
+  bad(n: 'fullName' | 'email') { const c = this.f.controls[n]; return c.invalid && (c.touched || c.dirty); }
+  openNew() { this.f.reset(); this.formOpen.set(true); }
+  save() {
+    if (this.f.invalid) { this.f.markAllAsTouched(); return; }
+    this.busy.set(true);
+    this.api.post<CreatedStaff>('/admin/users', this.f.getRawValue()).subscribe({
+      next: r => { this.busy.set(false); this.formOpen.set(false); this.users.update(l => [...l, r.user]); this.created.set(r); },
+      error: e => { this.busy.set(false); this.toast.error(errorMessage(e)); },
+    });
+  }
+  copy(c: CreatedStaff) {
+    navigator.clipboard?.writeText(`Do-Dem sign-in\nEmail: ${c.user.email}\nTemporary password: ${c.temporaryPassword}`)
+      .then(() => this.toast.success('Details copied.'), () => this.toast.error('Could not copy. Select the text instead.'));
   }
   private replace(u: User) { this.users.update(l => l.map(x => x.id === u.id ? u : x)); }
   async changeRole(u: User, ev: Event) {

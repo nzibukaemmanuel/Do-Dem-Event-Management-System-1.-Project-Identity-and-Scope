@@ -1,8 +1,11 @@
 package com.dodem.clients;
 
+import com.dodem.events.EventDtos.ActivityDto;
+import com.dodem.events.EventDtos.StaffDto;
 import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
 
 public final class ClientDtos {
     private ClientDtos() {}
@@ -24,6 +27,10 @@ public final class ClientDtos {
                                       @Size(max = 30) String phone,
                                       @Size(max = 255) String website, @Size(max = 80) String country,
                                       @Size(max = 255) String address, @Size(max = 2000) String notes) {}
+
+    /** One of a client's events with the people working it. */
+    public record ClientEventDto(Long id, String title, String lifecycle, Instant startAt, Instant endAt, String timezone,
+                                 String location, List<StaffDto> team, List<ActivityDto> activities) {}
 
     /** Returned once on creation: the temporary password is stored only hashed and never shown again. */
     public record CreatedClient(ClientDto client, String temporaryPassword) {}
