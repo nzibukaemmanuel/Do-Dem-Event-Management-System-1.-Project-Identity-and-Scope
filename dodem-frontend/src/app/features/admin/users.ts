@@ -24,15 +24,17 @@ import { EmptyStateComponent, LoadingComponent, ModalComponent, SearchInputCompo
     @if (loading()) {<dd-loading/>}
     @else if (!filtered().length) {<dd-empty icon="users" title="No team members found" text="Try a different search."/>}
     @else {
-      <div class="tbl-wrap collapse"><table class="tbl"><thead><tr><th>User</th><th>Role</th><th>Status</th><th class="num">Enabled</th></tr></thead><tbody>
+      <div class="tbl-wrap collapse"><table class="tbl"><thead><tr><th>User</th><th>Role</th><th>Change role</th><th>Status</th><th class="num">Enabled</th></tr></thead><tbody>
         @for (u of filtered(); track u.id) {<tr><td><strong>{{ u.fullName }}</strong>@if (u.id === me()?.id) { <span class="sub">(you)</span>}<div class="sub">{{ u.email }}</div></td>
-          <td><select class="inp rs" [class]="'r-' + u.role" [disabled]="u.id === me()?.id" [attr.aria-label]="'Role for ' + u.fullName" [ngModel]="u.role" (change)="changeRole(u, $event)">
+          <td><strong>{{ labels[u.role] }}</strong></td>
+          <td><select class="inp rs" [class]="'r-' + u.role" [disabled]="u.id === me()?.id" [attr.aria-label]="'Change role for ' + u.fullName" [ngModel]="u.role" (change)="changeRole(u, $event)">
             @for (r of roles; track r) {<option [value]="r">{{ labels[r] }}</option>}</select></td>
           <td><span class="st" [class.off]="!u.enabled">{{ u.enabled ? 'Active' : 'Disabled' }}</span></td>
           <td class="num"><button class="sw" role="switch" [attr.aria-checked]="u.enabled" [attr.aria-label]="(u.enabled ? 'Disable ' : 'Enable ') + u.fullName" [class.on]="u.enabled" (click)="toggle(u)"><span></span></button></td></tr>}
       </tbody></table></div>
       <div class="mcards">@for (u of filtered(); track u.id) {<div class="mcard"><div class="top"><div><strong>{{ u.fullName }}</strong><div class="sub">{{ u.email }}</div></div>
           <button class="sw" role="switch" [attr.aria-checked]="u.enabled" [attr.aria-label]="(u.enabled ? 'Disable ' : 'Enable ') + u.fullName" [class.on]="u.enabled" (click)="toggle(u)"><span></span></button></div>
+        <div class="sub">Role: <strong>{{ labels[u.role] }}</strong></div>
         <select class="inp" [disabled]="u.id === me()?.id" [attr.aria-label]="'Role for ' + u.fullName" [ngModel]="u.role" (change)="changeRole(u, $event)">@for (r of roles; track r) {<option [value]="r">{{ labels[r] }}</option>}</select>
         <span class="st" [class.off]="!u.enabled">{{ u.enabled ? 'Active' : 'Disabled' }}</span></div>}</div>
     }
