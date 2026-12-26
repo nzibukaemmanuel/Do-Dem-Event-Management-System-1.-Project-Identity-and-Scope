@@ -1,5 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
+import { AuthService } from '../../core/authentication/auth.service';
+import { ACCESS } from '../../core/models/roles';
 import { Message, PageDto } from '../../core/models/api.models';
 import { ApiService } from '../../core/services/api.service';
 import { ConfirmService } from '../../core/services/confirm.service';
@@ -16,7 +18,7 @@ import { PaymentsPanelComponent } from './payments-panel';
   template: `
   <div class="tabs" role="tablist">
     <button role="tab" [attr.aria-selected]="tab()==='messages'" [class.on]="tab()==='messages'" (click)="tab.set('messages')">Messages @if (unread() > 0) {<span class="cnt">{{ unread() }}</span>}</button>
-    <button role="tab" [attr.aria-selected]="tab()==='payments'" [class.on]="tab()==='payments'" (click)="tab.set('payments')">Payments</button>
+    @if (seesPayments) {<button role="tab" [attr.aria-selected]="tab()==='payments'" [class.on]="tab()==='payments'" (click)="tab.set('payments')">Payments</button>}
   </div>
   @if (tab() === 'payments') { <dd-payments-panel/> } @else {
   <div class="toolbar">
@@ -60,6 +62,7 @@ import { PaymentsPanelComponent } from './payments-panel';
     @media (max-width:820px){.panes{grid-template-columns:1fr}.panes.reading .list{display:none}.panes:not(.reading) .read{display:none}.back{display:inline-flex}}`],
 })
 export class InboxComponent {
+  seesPayments = inject(AuthService).hasRole(...ACCESS.money);
   private api = inject(ApiService); private toast = inject(ToastService); private confirm = inject(ConfirmService);
   tab = signal<'messages' | 'payments'>('messages');
   q = ''; unreadOnly = signal(false);

@@ -1,5 +1,6 @@
 package com.dodem.gallery;
 
+import com.dodem.security.Allow;
 import com.dodem.common.ApiException;
 import com.dodem.common.AuditService;
 import com.dodem.events.Event;
@@ -36,11 +37,11 @@ public class GalleryController {
     private final StorageService storage;
     private final AuditService audit;
 
-    @PreAuthorize("hasAnyRole('ADMIN','ORGANIZER')")
+    @PreAuthorize(Allow.PROMOTION)
     @GetMapping("/api/gallery") @Transactional(readOnly = true)
     public List<ImageDto> list(@RequestParam(required = false) Long eventId, @RequestParam(required = false) String album) {
         AuthUser u = CurrentUser.require();
-        List<Event> mine = events.findAll((r, q, cb) -> u.isAdmin() ? cb.conjunction() : cb.equal(r.get("organizer").get("id"), u.id()));
+        List<Event> mine = events.findAll((r, q, cb) -> u.seesAllEvents() ? cb.conjunction() : cb.equal(r.get("organizer").get("id"), u.id()));
         Map<Long, String> titles = mine.stream().collect(Collectors.toMap(Event::getId, Event::getTitle));
         if (eventId != null && !titles.containsKey(eventId)) throw ApiException.forbidden("You do not manage this event");
         List<Long> ids = eventId != null ? List.of(eventId) : mine.stream().map(Event::getId).toList();
@@ -49,7 +50,7 @@ public class GalleryController {
             .map(g -> new ImageDto(g.getId(), g.getEventId(), titles.get(g.getEventId()), g.getUrl(), g.getAlbum(), g.getCaption(), g.getCreatedAt())).toList();
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN','ORGANIZER')")
+    @PreAuthorize(Allow.PROMOTION)
     @PostMapping(value = "/api/events/{eventId}/gallery", consumes = MediaType.MULTIPART_FORM_DATA_VALUE) @ResponseStatus(HttpStatus.CREATED)
     @Transactional
     public ImageDto upload(@PathVariable Long eventId, @RequestParam("file") MultipartFile file,
@@ -64,7 +65,7 @@ public class GalleryController {
         return new ImageDto(g.getId(), eventId, e.getTitle(), g.getUrl(), g.getAlbum(), g.getCaption(), g.getCreatedAt());
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN','ORGANIZER')")
+    @PreAuthorize(Allow.PROMOTION)
     @DeleteMapping("/api/gallery/{id}") @ResponseStatus(HttpStatus.NO_CONTENT) @Transactional
     public void delete(@PathVariable Long id) {
         AuthUser u = CurrentUser.require();
@@ -75,7 +76,7 @@ public class GalleryController {
         audit.log(u.id(), "GALLERY_DELETE", "GalleryImage", id, null);
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN','ORGANIZER')")
+    @PreAuthorize(Allow.BANNER)
     @PostMapping(value = "/api/events/{eventId}/banner", consumes = MediaType.MULTIPART_FORM_DATA_VALUE) @Transactional
     public EventDto banner(@PathVariable Long eventId, @RequestParam("file") MultipartFile file) {
         Event e = eventService.requireOwned(eventId, CurrentUser.require());

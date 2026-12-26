@@ -1,3 +1,5 @@
+import { AuthService } from '../../core/authentication/auth.service';
+import { ACCESS } from '../../core/models/roles';
 import { ZonedDatePipe } from '../../shared/pipes/zoned-date.pipe';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -29,7 +31,7 @@ import { EventActions, STATUS_FILTERS } from './event-helpers';
         <option value="createdAt">Sort: Created</option><option value="capacity">Sort: Capacity</option>
       </select>
       <button type="button" class="dir" (click)="desc.set(!desc()); reload(0)" [attr.aria-label]="desc() ? 'Descending' : 'Ascending'">{{ desc() ? 'Desc' : 'Asc' }}</button>
-      <a class="dd-btn create" routerLink="/app/events/new"><dd-icon name="plus" [size]="16"/> Create event</a>
+      @if (can.own) {<a class="dd-btn create" routerLink="/app/events/new"><dd-icon name="plus" [size]="16"/> Create event</a>}
     </div>
 
     @if (loading() && !data()) {<dd-loading/>}
@@ -37,7 +39,7 @@ import { EventActions, STATUS_FILTERS } from './event-helpers';
     @else if (data(); as d) {
       @if (!d.content.length) {
         <dd-empty icon="events" title="No events found" text="Try changing the filters, or create your first event.">
-          <a class="dd-btn" routerLink="/app/events/new">Create event</a></dd-empty>
+          @if (can.own) {<a class="dd-btn" routerLink="/app/events/new">Create event</a>}</dd-empty>
       } @else {
         <div class="tw" [class.busy]="loading()">
           <table>
@@ -54,18 +56,19 @@ import { EventActions, STATUS_FILTERS } from './event-helpers';
                   <td class="ac" data-l="Actions">
                     <div class="acts">
                       <a class="ib" [routerLink]="['/app/events', e.id]" title="View" aria-label="View event"><dd-icon name="eye" [size]="16"/></a>
-                      <a class="ib" [routerLink]="['/app/events', e.id, 'edit']" title="Edit" aria-label="Edit event"><dd-icon name="edit" [size]="16"/></a>
-                      <div class="rel">
+                      @if (can.manage) {<a class="ib" [routerLink]="['/app/events', e.id, 'edit']" title="Edit" aria-label="Edit event"><dd-icon name="edit" [size]="16"/></a>}
+                      @if (can.manage || can.feature) {<div class="rel">
                         <button type="button" class="ib" (click)="toggleMenu(e.id, $event)" aria-label="More actions" aria-haspopup="menu" [attr.aria-expanded]="menu()===e.id"><dd-icon name="more" [size]="16"/></button>
                         @if (menu() === e.id) {
                           <div class="menu" role="menu">
-                            @if (e.status === 'DRAFT') {<button role="menuitem" (click)="publish(e)">Publish</button>}
-                            @if (e.status === 'PUBLISHED' && e.lifecycle === 'UPCOMING') {<button role="menuitem" (click)="unpublish(e)">Unpublish</button>}
-                            <button role="menuitem" (click)="duplicate(e)">Duplicate</button>
-                            @if (e.lifecycle !== 'CANCELLED' && e.lifecycle !== 'COMPLETED') {<button role="menuitem" (click)="cancelTarget.set(e); menu.set(null)">Cancel event</button>}
-                            @if (e.ticketsSold === 0) {<button role="menuitem" class="danger" (click)="remove(e)">Delete</button>}
+                            @if (can.feature) {<button role="menuitem" (click)="feature(e)">{{ e.featured ? 'Remove from featured' : 'Feature' }}</button>}
+                            @if (can.manage && e.status === 'DRAFT') {<button role="menuitem" (click)="publish(e)">Publish</button>}
+                            @if (can.manage && e.status === 'PUBLISHED' && e.lifecycle === 'UPCOMING') {<button role="menuitem" (click)="unpublish(e)">Unpublish</button>}
+                            @if (can.own) {<button role="menuitem" (click)="duplicate(e)">Duplicate</button>}
+                            @if (can.own && e.lifecycle !== 'CANCELLED' && e.lifecycle !== 'COMPLETED') {<button role="menuitem" (click)="cancelTarget.set(e); menu.set(null)">Cancel event</button>}
+                            @if (can.own && e.ticketsSold === 0) {<button role="menuitem" class="danger" (click)="remove(e)">Delete</button>}
                           </div>}
-                      </div>
+                      </div>}
                     </div>
                   </td>
                 </tr>
@@ -105,6 +108,8 @@ import { EventActions, STATUS_FILTERS } from './event-helpers';
 export class EventListComponent implements OnInit {
   private api = inject(ApiService);
   private actions = inject(EventActions);
+  private auth = inject(AuthService);
+  can = { own: this.auth.hasRole(...ACCESS.eventOwn), manage: this.auth.hasRole(...ACCESS.eventManage), feature: this.auth.hasRole(...ACCESS.eventFeature) };
   statuses = STATUS_FILTERS;
   data = signal<PageDto<EventDto> | null>(null);
   categories = signal<Category[]>([]);
@@ -130,6 +135,7 @@ export class EventListComponent implements OnInit {
       error: e => { this.error.set(errorMessage(e, 'Could not load events.')); this.loading.set(false); },
     });
   }
+  async feature(e: EventDto) { this.menu.set(null); if (await this.actions.feature(e)) this.reload(); }
   async publish(e: EventDto) { this.menu.set(null); if (await this.actions.publish(e)) this.reload(); }
   async unpublish(e: EventDto) { this.menu.set(null); if (await this.actions.unpublish(e)) this.reload(); }
   async duplicate(e: EventDto) { this.menu.set(null); const c = await this.actions.duplicate(e); if (c) { this.reload(); } }

@@ -48,7 +48,7 @@ public class EventService {
     // ---------- access ----------
     public Event requireOwned(Long id, AuthUser u) {
         Event e = events.findById(id).orElseThrow(() -> ApiException.notFound("Event"));
-        if (!u.isAdmin() && !e.getOrganizer().getId().equals(u.id())) throw ApiException.forbidden("You do not manage this event");
+        if (!u.seesAllEvents() && !e.getOrganizer().getId().equals(u.id())) throw ApiException.forbidden("You do not manage this event");
         return e;
     }
 
@@ -109,6 +109,13 @@ public class EventService {
         if (r.capacity() < ticketTypes.totalQuantityForEvent(id)) throw ApiException.badRequest("Capacity cannot be lower than the total quantity of ticket types");
         apply(e, r, false);
         audit.log(u.id(), "EVENT_UPDATED", "Event", id, null);
+        return mapper.detail(e);
+    }
+
+    public EventDto setFeatured(Long id, AuthUser u, boolean featured) {
+        Event e = requireOwned(id, u);
+        e.setFeatured(featured);
+        audit.log(u.id(), featured ? "EVENT_FEATURED" : "EVENT_UNFEATURED", "Event", id, null);
         return mapper.detail(e);
     }
 
@@ -182,6 +189,8 @@ public class EventService {
         requireOwned(eventId, u);
         User s = users.findByEmailIgnoreCase(r.email().trim()).orElse(null);
         if (s == null) {
+            if (u.role() != Role.ADMIN && u.role() != Role.ORGANIZER)
+                throw ApiException.forbidden("Only an admin can create accounts; enter the email of an existing check-in officer");
             if (r.fullName() == null || r.fullName().isBlank() || r.password() == null)
                 throw ApiException.badRequest("Name and password (min 8 characters) are required to create a new staff account");
             s = new User();
@@ -286,7 +295,7 @@ public class EventService {
     }
 
     private static Specification<Event> scope(AuthUser u) {
-        return u.isAdmin() ? (r, q, cb) -> cb.conjunction() : (r, q, cb) -> cb.equal(r.get("organizer").get("id"), u.id());
+        return u.seesAllEvents() ? (r, q, cb) -> cb.conjunction() : (r, q, cb) -> cb.equal(r.get("organizer").get("id"), u.id());
     }
 
     private static Specification<Event> textAndCategory(String q, Long categoryId) {

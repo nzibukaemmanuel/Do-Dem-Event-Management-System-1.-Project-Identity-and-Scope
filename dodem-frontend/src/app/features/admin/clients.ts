@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { Client, CreatedClient, CurrencyOverview, User } from '../../core/models/api.models';
+import { Client, CreatedClient, CurrencyOverview } from '../../core/models/api.models';
 import { ApiService } from '../../core/services/api.service';
 import { ConfirmService } from '../../core/services/confirm.service';
 import { errorMessage } from '../../core/services/error.util';
@@ -129,7 +129,7 @@ export class ClientsComponent {
     const ok = await this.confirm.ask({ title: enable ? 'Enable client?' : 'Disable client?',
       message: enable ? `${c.companyName} will be able to sign in again.` : `${c.companyName} will no longer be able to sign in. Their events stay as they are.`, confirmText: enable ? 'Enable' : 'Disable' });
     if (!ok) return;
-    this.api.put<User>(`/admin/users/${c.userId}/enabled`, { enabled: enable }).subscribe({
+    this.api.put<Client>(`/admin/clients/${c.userId}/enabled`, { enabled: enable }).subscribe({
       next: () => { this.clients.update(l => l.map(x => x.userId === c.userId ? { ...x, enabled: enable } : x)); this.toast.success(enable ? 'Client enabled.' : 'Client disabled.'); },
       error: e => this.toast.error(errorMessage(e)),
     });

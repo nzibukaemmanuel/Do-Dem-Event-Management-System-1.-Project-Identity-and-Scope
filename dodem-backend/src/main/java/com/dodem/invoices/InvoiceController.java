@@ -1,5 +1,6 @@
 package com.dodem.invoices;
 
+import com.dodem.security.Allow;
 import com.dodem.common.PageDto;
 import com.dodem.invoices.InvoiceService.InvoiceDto;
 import com.dodem.payments.PaymentStatus;
@@ -17,14 +18,14 @@ import org.springframework.web.bind.annotation.*;
 public class InvoiceController {
     private final InvoiceService service;
 
-    @PreAuthorize("hasAnyRole('ADMIN','ORGANIZER')")
+    @PreAuthorize(Allow.MONEY)
     @GetMapping("/api/invoices")
     public PageDto<InvoiceDto> list(@RequestParam(required = false) String q, @RequestParam(required = false) PaymentStatus paymentStatus,
                                     @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size) {
         return service.search(CurrentUser.require(), q, paymentStatus, Math.max(page, 0), Math.max(size, 1));
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN','ORGANIZER')")
+    @PreAuthorize(Allow.MONEY)
     @GetMapping("/api/invoices/{id}")
     public InvoiceDto get(@PathVariable Long id) { return service.get(id, CurrentUser.require()); }
 

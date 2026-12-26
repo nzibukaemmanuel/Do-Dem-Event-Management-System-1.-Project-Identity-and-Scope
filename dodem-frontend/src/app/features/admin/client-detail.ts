@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { AuthService } from '../../core/authentication/auth.service';
 import { Client, ClientEvent } from '../../core/models/api.models';
 import { ApiService } from '../../core/services/api.service';
 import { errorMessage } from '../../core/services/error.util';
@@ -22,7 +23,7 @@ import { ZonedDatePipe } from '../../shared/pipes/zoned-date.pipe';
       <section class="card">
         <div class="head"><div><h3>{{ e.title }} <dd-badge [value]="e.lifecycle"/></h3>
             <div class="sub">{{ e.startAt | zdate:'EEE, MMM d, y · h:mm a':e.timezone }}@if (e.location) { · {{ e.location }}}</div></div>
-          <a class="btn ghost" [routerLink]="['/app/events', e.id]" [attr.aria-label]="'Manage ' + e.title">Manage event</a></div>
+          @if (canOpen()) {<a class="btn ghost" [routerLink]="['/app/events', e.id]" [attr.aria-label]="'Manage ' + e.title">Manage event</a>}</div>
         <h4>Event team</h4>
         @if (!e.team.length) {<p class="sub">No team members yet.</p>}
         <ul>@for (s of e.team; track s.userId) {<li><strong>{{ s.fullName }}</strong> <span class="sub">{{ s.email }}</span></li>}</ul>
@@ -39,6 +40,8 @@ import { ZonedDatePipe } from '../../shared/pipes/zoned-date.pipe';
 })
 export class ClientDetailComponent implements OnInit {
   private api = inject(ApiService);
+  private auth = inject(AuthService);
+  canOpen = () => this.auth.hasRole('ADMIN');
   userId = input.required<string>();
   client = signal<Client | null>(null);
   events = signal<ClientEvent[]>([]);

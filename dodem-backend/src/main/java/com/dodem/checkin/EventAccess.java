@@ -19,6 +19,7 @@ public class EventAccess {
     public Event requireDoorAccess(Long eventId, AuthUser u) {
         Event e = events.findById(eventId).orElseThrow(() -> ApiException.notFound("Event"));
         boolean ok = u.isAdmin()
+            || u.role() == Role.OPERATIONS || u.role() == Role.SUPPORT   // attendee lists; check-in itself excludes them
             || (u.role() == Role.ORGANIZER && e.getOrganizer().getId().equals(u.id()))
             || (u.role() == Role.STAFF && staff.existsByEventIdAndUserId(eventId, u.id()));
         if (!ok) throw ApiException.forbidden("You are not assigned to this event");

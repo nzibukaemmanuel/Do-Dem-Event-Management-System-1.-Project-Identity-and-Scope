@@ -1,5 +1,6 @@
 package com.dodem.currency;
 
+import com.dodem.security.Allow;
 import com.dodem.security.CurrentUser;
 import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
@@ -27,16 +28,16 @@ public class CurrencyController {
         return new Overview(currencies.base(), currencies.all().stream().map(CurrencyController::dto).toList(), feed.enabled());
     }
 
-    @PutMapping("/{code}") @PreAuthorize("hasRole('ADMIN')")
+    @PutMapping("/{code}") @PreAuthorize(Allow.CURRENCY)
     public RateDto set(@PathVariable String code, @RequestBody RateRequest r) {
         return dto(currencies.setRate(code, r.rateToBase(), CurrentUser.require().id(), r.autoUpdate()));
     }
 
     /** Runs the feed now (admin). Only currencies switched to automatic are touched. */
-    @PostMapping("/refresh") @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/refresh") @PreAuthorize(Allow.CURRENCY)
     public RateFeed.Result refresh() { return feed.refresh(); }
 
-    @DeleteMapping("/{code}") @PreAuthorize("hasRole('ADMIN')")
+    @DeleteMapping("/{code}") @PreAuthorize(Allow.CURRENCY)
     public ResponseEntity<Void> remove(@PathVariable String code) {
         currencies.remove(code);
         return ResponseEntity.noContent().build();

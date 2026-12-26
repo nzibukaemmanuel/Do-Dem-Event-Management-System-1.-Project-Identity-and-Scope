@@ -1,8 +1,11 @@
 package com.dodem.bookings;
 
+import com.dodem.security.Allow;
 import com.dodem.bookings.BookingDtos.*;
 import com.dodem.bookings.BookingQueryService.Filter;
+import com.dodem.common.ApiException;
 import com.dodem.common.PageDto;
+import com.dodem.users.Role;
 import com.dodem.payments.PaymentService;
 import com.dodem.payments.PaymentStatus;
 import com.dodem.security.AuthUser;
@@ -20,7 +23,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/bookings")
 @RequiredArgsConstructor
-@PreAuthorize("hasAnyRole('ADMIN','ORGANIZER')")
+@PreAuthorize(Allow.BOOKING_VIEW)
 public class BookingController {
     private final BookingQueryService queries;
     private final BookingCancellationService cancellation;
@@ -46,14 +49,19 @@ public class BookingController {
     @GetMapping("/{id}")
     public BookingDto get(@PathVariable Long id) { return queries.organizerGet(id, CurrentUser.require()); }
 
+    @PreAuthorize(Allow.BOOKING_CANCEL)
     @PostMapping("/{id}/cancel")
     public BookingDto cancel(@PathVariable Long id, @Valid @RequestBody(required = false) CancelRequest r) {
         AuthUser u = CurrentUser.require();
-        queries.organizerBooking(id, u);
+        Booking booking = queries.organizerBooking(id, u);
+        // cancelling a paid booking refunds it, which support officers may not do
+        if (u.role() == Role.SUPPORT && (booking.getPaymentStatus() == PaymentStatus.SUCCESSFUL || booking.getPaymentStatus() == PaymentStatus.PARTIALLY_REFUNDED))
+            throw ApiException.forbidden("This booking has been paid. Ask a finance officer to cancel and refund it");
         cancellation.cancel(id, r == null ? null : r.reason(), u.id(), false);
         return queries.organizerGet(id, u);
     }
 
+    @PreAuthorize(Allow.MONEY)
     @PostMapping("/{id}/refund") @Transactional
     public BookingDto refund(@PathVariable Long id, @Valid @RequestBody RefundRequest r) {
         AuthUser u = CurrentUser.require();
