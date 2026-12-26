@@ -52,7 +52,7 @@ public class InvoiceService {
     public PageDto<InvoiceDto> search(AuthUser u, String q, PaymentStatus paymentStatus, int page, int size) {
         Specification<Invoice> spec = (r, qu, cb) -> {
             List<Predicate> ps = new ArrayList<>();
-            if (!u.isAdmin()) ps.add(cb.equal(r.get("booking").get("event").get("organizer").get("id"), u.id()));
+            if (!u.seesAllEvents()) ps.add(cb.equal(r.get("booking").get("event").get("organizer").get("id"), u.id()));
             if (paymentStatus != null) ps.add(cb.equal(r.get("booking").get("paymentStatus"), paymentStatus));
             if (q != null && !q.isBlank()) {
                 String like = "%" + q.trim().toLowerCase() + "%";
@@ -72,7 +72,7 @@ public class InvoiceService {
     public Invoice owned(Long id, AuthUser u) {
         Invoice i = invoices.findById(id).orElseThrow(() -> ApiException.notFound("Invoice"));
         Booking b = i.getBooking();
-        boolean ok = u.isAdmin() || b.getEvent().getOrganizer().getId().equals(u.id()) || u.id().equals(b.getUserId());
+        boolean ok = u.isAdmin() || u.role() == com.dodem.users.Role.FINANCE || b.getEvent().getOrganizer().getId().equals(u.id()) || u.id().equals(b.getUserId());
         if (!ok) throw ApiException.forbidden("You cannot access this invoice");
         return i;
     }

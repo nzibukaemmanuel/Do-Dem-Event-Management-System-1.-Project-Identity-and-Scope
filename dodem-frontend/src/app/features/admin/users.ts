@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ROLE_HINTS, ROLE_LABELS, TEAM_ROLES } from '../../core/models/roles';
 import { AuthService } from '../../core/authentication/auth.service';
 import { CreatedStaff, Role, User } from '../../core/models/api.models';
 import { ApiService } from '../../core/services/api.service';
@@ -16,7 +17,7 @@ import { EmptyStateComponent, LoadingComponent, ModalComponent, SearchInputCompo
   <p class="intro">Your internal team. Clients are not listed here.</p>
   <div class="toolbar"><dd-search-input placeholder="Search name or email" (search)="q.set($event.toLowerCase())"/>
     <div class="fld"><label for="rf">Role</label><select id="rf" [ngModel]="roleFilter()" (ngModelChange)="roleFilter.set($event)"><option value="">All roles</option>
-      @for (r of roles; track r) {<option [value]="r">{{ r }}</option>}</select></div>
+      @for (r of roles; track r) {<option [value]="r">{{ labels[r] }}</option>}</select></div>
     <button class="btn" (click)="openNew()">Add staff member</button></div>
   @if (error()) {<div class="err-box">{{ error() }}<button class="btn plain" (click)="load()">Retry</button></div>}
   <div class="card flush">
@@ -26,13 +27,13 @@ import { EmptyStateComponent, LoadingComponent, ModalComponent, SearchInputCompo
       <div class="tbl-wrap collapse"><table class="tbl"><thead><tr><th>User</th><th>Role</th><th>Status</th><th class="num">Enabled</th></tr></thead><tbody>
         @for (u of filtered(); track u.id) {<tr><td><strong>{{ u.fullName }}</strong>@if (u.id === me()?.id) { <span class="sub">(you)</span>}<div class="sub">{{ u.email }}</div></td>
           <td><select class="inp rs" [class]="'r-' + u.role" [disabled]="u.id === me()?.id" [attr.aria-label]="'Role for ' + u.fullName" [ngModel]="u.role" (change)="changeRole(u, $event)">
-            @for (r of roles; track r) {<option [value]="r">{{ r }}</option>}</select></td>
+            @for (r of roles; track r) {<option [value]="r">{{ labels[r] }}</option>}</select></td>
           <td><span class="st" [class.off]="!u.enabled">{{ u.enabled ? 'Active' : 'Disabled' }}</span></td>
           <td class="num"><button class="sw" role="switch" [attr.aria-checked]="u.enabled" [attr.aria-label]="(u.enabled ? 'Disable ' : 'Enable ') + u.fullName" [class.on]="u.enabled" (click)="toggle(u)"><span></span></button></td></tr>}
       </tbody></table></div>
       <div class="mcards">@for (u of filtered(); track u.id) {<div class="mcard"><div class="top"><div><strong>{{ u.fullName }}</strong><div class="sub">{{ u.email }}</div></div>
           <button class="sw" role="switch" [attr.aria-checked]="u.enabled" [attr.aria-label]="(u.enabled ? 'Disable ' : 'Enable ') + u.fullName" [class.on]="u.enabled" (click)="toggle(u)"><span></span></button></div>
-        <select class="inp" [disabled]="u.id === me()?.id" [attr.aria-label]="'Role for ' + u.fullName" [ngModel]="u.role" (change)="changeRole(u, $event)">@for (r of roles; track r) {<option [value]="r">{{ r }}</option>}</select>
+        <select class="inp" [disabled]="u.id === me()?.id" [attr.aria-label]="'Role for ' + u.fullName" [ngModel]="u.role" (change)="changeRole(u, $event)">@for (r of roles; track r) {<option [value]="r">{{ labels[r] }}</option>}</select>
         <span class="st" [class.off]="!u.enabled">{{ u.enabled ? 'Active' : 'Disabled' }}</span></div>}</div>
     }
   </div>
@@ -45,8 +46,8 @@ import { EmptyStateComponent, LoadingComponent, ModalComponent, SearchInputCompo
         @if (bad('email')) {<span class="err">Enter a valid email address.</span>}</div>
       <div class="fld"><label for="sf-ph">Phone</label><input id="sf-ph" class="inp" type="tel" maxlength="30" formControlName="phone"/></div>
       <div class="fld"><label for="sf-rl">Role *</label><select id="sf-rl" class="inp" formControlName="role">
-        @for (r of roles; track r) {<option [value]="r">{{ r }}</option>}</select>
-        <span class="hint">{{ f.controls.role.value === 'ADMIN' ? 'Full access, including managing the team and clients.' : 'Ticket check-in for the events they are assigned to.' }}</span></div>
+        @for (r of roles; track r) {<option [value]="r">{{ labels[r] }}</option>}</select>
+        <span class="hint">{{ hints[f.controls.role.value] }}</span></div>
       <div class="row end"><button type="button" class="btn plain" (click)="formOpen.set(false)">Cancel</button>
         <button class="btn" [disabled]="busy()">{{ busy() ? 'Saving…' : 'Create account' }}</button></div>
     </form>
@@ -61,7 +62,7 @@ import { EmptyStateComponent, LoadingComponent, ModalComponent, SearchInputCompo
   </dd-modal>`,
   styles: [PAGE_CSS, `.intro{margin:0 0 14px;color:var(--dd-text-muted)}.form{display:flex;flex-direction:column;gap:14px}.end{justify-content:flex-end}.hint{font-size:12px;color:var(--dd-text-muted)}
     .cred{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;background:var(--dd-bg);border-radius:12px;padding:14px;margin:12px 0 16px}.cred dt{font-weight:600}.cred dd{margin:0;word-break:break-all}
-    .rs{width:140px;font-weight:600}.st{font-size:12px;font-weight:600;color:var(--dd-success-text)}.st.off{color:var(--dd-danger-text)}
+    .rs{width:220px;font-weight:600}.st{font-size:12px;font-weight:600;color:var(--dd-success-text)}.st.off{color:var(--dd-danger-text)}
     .sw{width:48px;height:28px;border-radius:999px;border:0;background:#d4d4da;padding:3px;position:relative;transition:background .15s}.sw span{display:block;width:22px;height:22px;border-radius:50%;background:var(--dd-surface);transition:transform .15s}
     .sw.on{background:var(--dd-success)}.sw.on span{transform:translateX(20px)}`],
 })
@@ -69,7 +70,7 @@ export class UsersComponent {
   private api = inject(ApiService); private toast = inject(ToastService); private confirm = inject(ConfirmService);
   private fb = inject(FormBuilder);
   me = inject(AuthService).user;
-  roles: Role[] = ['ADMIN', 'STAFF'];
+  roles = TEAM_ROLES; labels = ROLE_LABELS; hints = ROLE_HINTS;
   formOpen = signal(false); busy = signal(false); created = signal<CreatedStaff | null>(null);
   f = this.fb.nonNullable.group({
     fullName: ['', [Validators.required, Validators.maxLength(150)]], email: ['', [Validators.required, Validators.email]],
@@ -106,7 +107,7 @@ export class UsersComponent {
   async changeRole(u: User, ev: Event) {
     const el = ev.target as HTMLSelectElement; const role = el.value as Role;
     if (role === u.role) return;
-    const ok = await this.confirm.ask({ title: 'Change role?', message: `${u.fullName} will become ${role}.`, confirmText: 'Change role' });
+    const ok = await this.confirm.ask({ title: 'Change role?', message: `${u.fullName} will become ${ROLE_LABELS[role]}.`, confirmText: 'Change role' });
     if (!ok) { el.value = u.role; return; }
     this.api.put<User>(`/admin/users/${u.id}/role`, { role }).subscribe({
       next: n => { this.replace(n); this.toast.success('Role updated.'); },

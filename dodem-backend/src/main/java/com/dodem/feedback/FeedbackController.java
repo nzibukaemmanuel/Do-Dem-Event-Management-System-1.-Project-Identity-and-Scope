@@ -1,5 +1,6 @@
 package com.dodem.feedback;
 
+import com.dodem.security.Allow;
 import com.dodem.bookings.BookingStatus;
 import com.dodem.common.ApiException;
 import com.dodem.common.AuditService;
@@ -79,7 +80,7 @@ public class FeedbackController {
     }
 
     // ----- organizer -----
-    @PreAuthorize("hasAnyRole('ADMIN','ORGANIZER')")
+    @PreAuthorize(Allow.PROMOTION)
     @GetMapping("/api/feedback") @Transactional(readOnly = true)
     public PageDto<FeedbackDto> list(@RequestParam(required = false) String q, @RequestParam(required = false) Long eventId,
                                      @RequestParam(required = false) Integer rating, @RequestParam(defaultValue = "0") int page,
@@ -102,7 +103,7 @@ public class FeedbackController {
         return PageDto.of(p.map(f -> dto(f, titles, names)));
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN','ORGANIZER')")
+    @PreAuthorize(Allow.PROMOTION)
     @GetMapping("/api/feedback/summary") @Transactional(readOnly = true)
     public Summary summary() {
         Set<Long> mine = myEventIds(CurrentUser.require());
@@ -113,7 +114,7 @@ public class FeedbackController {
         return new Summary(avg(all), all.size(), per);
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN','ORGANIZER')")
+    @PreAuthorize(Allow.PROMOTION)
     @PutMapping("/api/feedback/{id}/response") @Transactional
     public FeedbackDto respond(@PathVariable Long id, @Valid @RequestBody RespondRequest r) {
         Feedback f = owned(id);
@@ -122,7 +123,7 @@ public class FeedbackController {
         return dto(f, titles(List.of(f)), names(List.of(f)));
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN','ORGANIZER')")
+    @PreAuthorize(Allow.PROMOTION)
     @DeleteMapping("/api/feedback/{id}") @ResponseStatus(HttpStatus.NO_CONTENT) @Transactional
     public void delete(@PathVariable Long id) {
         Feedback f = owned(id);
@@ -148,7 +149,7 @@ public class FeedbackController {
     }
 
     private Set<Long> myEventIds(AuthUser u) {
-        return events.findAll((r, q, cb) -> u.isAdmin() ? cb.conjunction() : cb.equal(r.get("organizer").get("id"), u.id()))
+        return events.findAll((r, q, cb) -> u.seesAllEvents() ? cb.conjunction() : cb.equal(r.get("organizer").get("id"), u.id()))
             .stream().map(Event::getId).collect(Collectors.toSet());
     }
 

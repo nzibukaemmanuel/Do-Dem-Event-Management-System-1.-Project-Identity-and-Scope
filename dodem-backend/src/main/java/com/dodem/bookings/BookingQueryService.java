@@ -84,13 +84,13 @@ public class BookingQueryService {
     public BookingDto publicGet(String reference, String email) { return mapper.dto(byReferenceAndEmail(reference, email), true); }
 
     private void assertOrganizes(Booking b, AuthUser u) {
-        if (!u.isAdmin() && !b.getEvent().getOrganizer().getId().equals(u.id())) throw ApiException.forbidden("You do not manage this booking's event");
+        if (!u.seesAllEvents() && !b.getEvent().getOrganizer().getId().equals(u.id())) throw ApiException.forbidden("You do not manage this booking's event");
     }
 
     private Specification<Booking> spec(AuthUser u, Filter f) {
         return (r, q, cb) -> {
             List<Predicate> ps = new ArrayList<>();
-            if (!u.isAdmin()) ps.add(cb.equal(r.get("event").get("organizer").get("id"), u.id()));
+            if (!u.seesAllEvents()) ps.add(cb.equal(r.get("event").get("organizer").get("id"), u.id()));
             if (f.eventId() != null) ps.add(cb.equal(r.get("event").get("id"), f.eventId()));
             if (f.status() != null) ps.add(cb.equal(r.get("status"), f.status()));
             if (f.paymentStatus() != null) ps.add(cb.equal(r.get("paymentStatus"), f.paymentStatus()));

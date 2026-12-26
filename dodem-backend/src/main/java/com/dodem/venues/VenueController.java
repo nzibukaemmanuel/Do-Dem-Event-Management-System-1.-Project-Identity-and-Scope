@@ -1,5 +1,6 @@
 package com.dodem.venues;
 
+import com.dodem.security.Allow;
 import com.dodem.common.ApiException;
 import com.dodem.security.AuthUser;
 import com.dodem.security.CurrentUser;
@@ -28,7 +29,7 @@ public class VenueController {
     @GetMapping("/api/public/venues")
     public List<VenueDto> list() { return repo.findAllByOrderByNameAsc().stream().map(VenueDto::of).toList(); }
 
-    @PreAuthorize("hasAnyRole('ADMIN','ORGANIZER')")
+    @PreAuthorize(Allow.EVENT_MANAGE)
     @PostMapping("/api/venues") @ResponseStatus(HttpStatus.CREATED) @Transactional
     public VenueDto create(@Valid @RequestBody VenueRequest r) {
         Venue v = new Venue();
@@ -37,7 +38,7 @@ public class VenueController {
         return VenueDto.of(repo.save(v));
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN','ORGANIZER')")
+    @PreAuthorize(Allow.EVENT_MANAGE)
     @PutMapping("/api/venues/{id}") @Transactional
     public VenueDto update(@PathVariable Long id, @Valid @RequestBody VenueRequest r) {
         Venue v = repo.findById(id).orElseThrow(() -> ApiException.notFound("Venue"));
@@ -46,7 +47,7 @@ public class VenueController {
         return VenueDto.of(v);
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN','ORGANIZER')")
+    @PreAuthorize(Allow.EVENT_MANAGE)
     @DeleteMapping("/api/venues/{id}") @ResponseStatus(HttpStatus.NO_CONTENT) @Transactional
     public void delete(@PathVariable Long id) {
         Venue v = repo.findById(id).orElseThrow(() -> ApiException.notFound("Venue"));
@@ -57,7 +58,7 @@ public class VenueController {
 
     private static void assertCanEdit(Venue v) {
         AuthUser u = CurrentUser.require();
-        if (!u.isAdmin() && !u.id().equals(v.getCreatedBy())) throw ApiException.forbidden("You can only change venues you created");
+        if (!u.isAdmin() && u.role() != com.dodem.users.Role.OPERATIONS && !u.id().equals(v.getCreatedBy())) throw ApiException.forbidden("You can only change venues you created");
     }
 
     private static void apply(Venue v, VenueRequest r) {
