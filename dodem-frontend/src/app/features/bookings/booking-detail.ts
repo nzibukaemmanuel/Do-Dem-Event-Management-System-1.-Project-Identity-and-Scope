@@ -1,3 +1,5 @@
+import { AuthService } from '../../core/authentication/auth.service';
+import { ACCESS } from '../../core/models/roles';
 import { DatePipe } from '@angular/common';
 import { Component, effect, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -57,7 +59,7 @@ import { MoneyPipe } from '../../shared/pipes/money.pipe';
       } @else {
         <div class="row end acts">
           @if (canRefund(b)) {<button class="btn ghost" (click)="startRefund()">Refund</button>}
-          @if (b.cancellable) {<button class="btn danger" (click)="startCancel()">Cancel booking</button>}
+          @if (mayCancel(b)) {<button class="btn danger" (click)="startCancel()">Cancel booking</button>}
         </div>
       }
     }
@@ -90,7 +92,12 @@ export class BookingDetailComponent {
       error: e => { this.error.set(errorMessage(e)); this.loading.set(false); },
     });
   }
-  canRefund(b: Booking) { return (b.paymentStatus === 'SUCCESSFUL' || b.paymentStatus === 'PARTIALLY_REFUNDED') && this.refundable(b) > 0; }
+  private auth = inject(AuthService);
+  mayCancel(b: Booking) {
+    const paid = b.paymentStatus === 'SUCCESSFUL' || b.paymentStatus === 'PARTIALLY_REFUNDED';
+    return b.cancellable && this.auth.hasRole(...ACCESS.bookingCancel) && !(paid && this.auth.role() === 'SUPPORT');
+  }
+  canRefund(b: Booking) { return this.auth.hasRole(...ACCESS.money) && (b.paymentStatus === 'SUCCESSFUL' || b.paymentStatus === 'PARTIALLY_REFUNDED') && this.refundable(b) > 0; }
   refundable(b: Booking) { return Math.max(0, Math.round((b.totalAmount - b.refundedAmount) * 100) / 100); }
   amountInvalid(b: Booking) { return !this.amount || this.amount < 0.01 || this.amount > this.refundable(b); }
   startCancel() { this.reason = ''; this.mode.set('cancel'); }

@@ -70,6 +70,7 @@ export class EventActions {
     try { const r = await firstValueFrom(req); this.toast.success(ok); return r ?? (true as unknown as T); }
     catch (e) { this.toast.error(errorMessage(e)); return null; }
   }
+  feature(e: EventDto) { return this.run(this.api.put<EventDto>(`/events/${e.id}/featured`, { featured: !e.featured }), e.featured ? 'Removed from featured' : 'Event featured'); }
   publish(e: EventDto) { return this.run(this.api.post<EventDto>(`/events/${e.id}/publish`), 'Event published'); }
   async unpublish(e: EventDto) {
     const ok = await this.confirm.ask({ title: 'Unpublish event?', message: `"${e.title}" will no longer be visible to the public.`, confirmText: 'Unpublish' });

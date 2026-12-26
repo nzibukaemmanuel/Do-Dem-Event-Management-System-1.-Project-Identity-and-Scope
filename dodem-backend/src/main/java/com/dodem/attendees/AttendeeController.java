@@ -1,5 +1,6 @@
 package com.dodem.attendees;
 
+import com.dodem.security.Allow;
 import com.dodem.checkin.EventAccess;
 import com.dodem.common.PageDto;
 import com.dodem.security.CurrentUser;
@@ -25,7 +26,7 @@ public class AttendeeController {
     private final TicketRepository tickets;
     private final EventAccess access;
 
-    @PreAuthorize("hasAnyRole('ADMIN','ORGANIZER','STAFF')")
+    @PreAuthorize(Allow.ATTENDEES)
     @GetMapping("/api/events/{eventId}/attendees") @Transactional(readOnly = true)
     public PageDto<TicketDto> roster(@PathVariable Long eventId, @RequestParam(required = false) String q,
                                      @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {

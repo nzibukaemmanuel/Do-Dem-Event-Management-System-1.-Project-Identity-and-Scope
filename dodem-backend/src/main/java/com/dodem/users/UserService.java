@@ -64,7 +64,7 @@ public class UserService {
         requireTeamRole(role);
         if (admin.id().equals(id)) throw ApiException.badRequest("You cannot change your own role");
         User u = get(id);
-        if (!u.getRole().isTeam()) throw ApiException.badRequest("Client accounts cannot be given a staff role");
+        if (!u.getRole().isTeam()) throw ApiException.badRequest("Client accounts cannot be given a team position");
         u.setRole(role);
         audit.log(admin.id(), "USER_ROLE_CHANGED", "User", id, role.name());
         return UserDto.of(u);
@@ -79,6 +79,6 @@ public class UserService {
     }
 
     private static void requireTeamRole(Role role) {
-        if (!role.isTeam()) throw ApiException.badRequest("Team members can only be admin or staff");
+        if (!role.isTeam()) throw ApiException.badRequest("Choose a team position, not a client account type");
     }
 }

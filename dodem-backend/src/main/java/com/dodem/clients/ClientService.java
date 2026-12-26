@@ -81,6 +81,13 @@ public class ClientService {
         return dto(u, c);
     }
 
+    public ClientDto setEnabled(AuthUser actor, Long userId, boolean enabled) {
+        User u = organizer(userId);
+        u.setEnabled(enabled);
+        audit.log(actor.id(), enabled ? "USER_ENABLED" : "USER_DISABLED", "User", userId, null);
+        return dto(u, clients.findByUserId(userId).orElse(null));
+    }
+
     private User organizer(Long userId) {
         User u = users.findById(userId).orElseThrow(() -> ApiException.notFound("Client"));
         if (u.getRole() != Role.ORGANIZER) throw ApiException.notFound("Client");
