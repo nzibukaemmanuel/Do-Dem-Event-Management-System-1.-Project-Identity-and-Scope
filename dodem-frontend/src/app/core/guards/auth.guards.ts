@@ -9,6 +9,12 @@ export const authGuard: CanActivateFn = (_r, state) => {
   return auth.isLoggedIn() ? true : inject(Router).createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
 };
 
+/** A temporary password must be replaced before anything else in the workspace opens. */
+export const passwordChangeGuard: CanActivateFn = (_r, state) => {
+  const mustChange = inject(AuthService).user()?.mustChangePassword;
+  return mustChange && !state.url.startsWith('/app/settings') ? inject(Router).createUrlTree(['/app/settings']) : true;
+};
+
 export const roleGuard = (...roles: Role[]): CanActivateFn => () => {
   const auth = inject(AuthService);
   return auth.hasRole(...roles) ? true : inject(Router).createUrlTree([auth.homeFor(auth.role())]);

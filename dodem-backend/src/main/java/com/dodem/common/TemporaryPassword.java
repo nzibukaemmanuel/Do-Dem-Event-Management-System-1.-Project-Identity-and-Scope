@@ -10,8 +10,12 @@ public final class TemporaryPassword {
     private TemporaryPassword() {}
 
     public static String generate() {
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < 14; i++) sb.append(ALPHABET.charAt(RANDOM.nextInt(ALPHABET.length())));
-        return sb.append("#7").toString();
+        String password;
+        do {
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < 14; i++) sb.append(ALPHABET.charAt(RANDOM.nextInt(ALPHABET.length())));
+            password = sb.append("#7").toString();
+        } while (!password.matches(".*[a-z].*") || !password.matches(".*[A-Z].*"));
+        return password;
     }
 }

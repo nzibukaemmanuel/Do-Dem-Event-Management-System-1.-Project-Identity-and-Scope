@@ -100,7 +100,7 @@ public class AuthService {
         t.setTokenHash(hash(refresh));
         t.setExpiresAt(Instant.now().plus(props.security().refreshTokenTtl()));
         refreshTokens.save(t);
-        String access = jwt.issue(new AuthUser(u.getId(), u.getEmail(), u.getRole()));
+        String access = jwt.issue(new AuthUser(u.getId(), u.getEmail(), u.getRole(), u.isMustChangePassword()));
         return new AuthResponse(access, refresh, jwt.ttlSeconds(), UserDto.of(u));
     }
 

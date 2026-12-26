@@ -28,6 +28,7 @@ public class JwtService {
     public String issue(AuthUser u) {
         long now = System.currentTimeMillis();
         return Jwts.builder().subject(String.valueOf(u.id())).claim("email", u.email()).claim("role", u.role().name())
+            .claim("chg", u.mustChangePassword())
             .issuedAt(new Date(now)).expiration(new Date(now + ttlMillis)).signWith(key).compact();
     }
 
@@ -35,7 +36,8 @@ public class JwtService {
     public AuthUser parse(String token) {
         try {
             Claims c = Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload();
-            return new AuthUser(Long.valueOf(c.getSubject()), c.get("email", String.class), Role.valueOf(c.get("role", String.class)));
+            return new AuthUser(Long.valueOf(c.getSubject()), c.get("email", String.class), Role.valueOf(c.get("role", String.class)),
+                Boolean.TRUE.equals(c.get("chg", Boolean.class)));
         } catch (JwtException | IllegalArgumentException e) {
             return null;
         }

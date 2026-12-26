@@ -2,7 +2,7 @@ import { inject } from '@angular/core';
 import { Router, Routes } from '@angular/router';
 import { AuthService } from './core/authentication/auth.service';
 import { ACCESS, TEAM_ROLES } from './core/models/roles';
-import { authGuard, guestGuard, roleGuard } from './core/guards/auth.guards';
+import { authGuard, guestGuard, passwordChangeGuard, roleGuard } from './core/guards/auth.guards';
 
 /** Lazy-loaded feature routes. Server-side authorization is the source of truth; guards are UX. */
 export const routes: Routes = [
@@ -33,6 +33,7 @@ export const routes: Routes = [
   {
     path: 'app',
     canActivate: [authGuard, roleGuard(...TEAM_ROLES, 'ORGANIZER')],
+    canActivateChild: [passwordChangeGuard],
     loadComponent: () => import('./layout/dashboard-layout/dashboard-layout').then(m => m.DashboardLayoutComponent),
     children: [
       { path: '', pathMatch: 'full', canActivate: [() => { const a = inject(AuthService); return inject(Router).createUrlTree([a.homeFor(a.role())]); }], children: [] },

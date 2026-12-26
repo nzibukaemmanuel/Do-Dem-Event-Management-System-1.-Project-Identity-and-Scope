@@ -24,10 +24,11 @@ import { MoneyPipe } from '../../shared/pipes/money.pipe';
     @else if (!filtered().length) {<dd-empty icon="users" title="No clients yet" text="Add your first client to onboard an event owner."/>}
     @else {
       <div class="tbl-wrap collapse"><table class="tbl"><caption class="sr">Clients</caption>
-        <thead><tr><th>Client</th><th>Contact</th><th class="num">Events</th><th class="num">Tickets sold</th><th class="num">Revenue</th><th>Status</th><th class="num">Actions</th></tr></thead>
+        <thead><tr><th>Client</th><th>Contact</th><th>Email</th><th class="num">Events</th><th class="num">Tickets sold</th><th class="num">Revenue</th><th>Status</th><th class="num">Actions</th></tr></thead>
         <tbody>@for (c of filtered(); track c.userId) {<tr>
           <td><a [routerLink]="['/app/admin/clients', c.userId]"><strong>{{ c.companyName }}</strong></a><div class="sub">{{ c.country || '—' }}@if (c.website) { · {{ c.website }}}</div></td>
-          <td>{{ c.contactName }}<div class="sub">{{ c.email }}@if (c.phone) { · {{ c.phone }}}</div></td>
+          <td>{{ c.contactName }}@if (c.phone) {<div class="sub">{{ c.phone }}</div>}</td>
+          <td>{{ c.email }}</td>
           <td class="num">{{ c.events }}<div class="sub">{{ c.upcomingEvents }} upcoming</div></td>
           <td class="num">{{ c.ticketsSold }}</td>
           <td class="num">{{ c.revenue | money: base() }}</td>

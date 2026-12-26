@@ -24,6 +24,13 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         String h = req.getHeader("Authorization");
         if (h != null && h.startsWith("Bearer ")) {
             AuthUser u = jwt.parse(h.substring(7));
+            if (u != null && u.mustChangePassword() && !allowedBeforePasswordChange(req)) {
+                // written directly: sendError would dispatch to the protected /error page and turn this into a 401
+                res.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                res.setContentType("application/json");
+                res.getWriter().write("{\"status\":403,\"message\":\"Change your temporary password first\"}");
+                return;
+            }
             if (u != null) {
                 var auth = new UsernamePasswordAuthenticationToken(u, null,
                     List.of(new SimpleGrantedAuthority("ROLE_" + u.role().name())));
@@ -31,5 +38,11 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             }
         }
         chain.doFilter(req, res);
+    }
+
+    /** With a temporary password, only signing in or out and the own-account calls work. */
+    private static boolean allowedBeforePasswordChange(HttpServletRequest req) {
+        String path = req.getRequestURI().substring(req.getContextPath().length());
+        return path.equals("/api/users/me") || path.equals("/api/users/me/password") || path.startsWith("/api/auth/");
     }
 }

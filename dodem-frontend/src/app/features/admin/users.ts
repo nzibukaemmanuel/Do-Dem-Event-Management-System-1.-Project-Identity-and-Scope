@@ -5,6 +5,7 @@ import { AuthService } from '../../core/authentication/auth.service';
 import { CreatedStaff, Role, User } from '../../core/models/api.models';
 import { ApiService } from '../../core/services/api.service';
 import { ConfirmService } from '../../core/services/confirm.service';
+import { strongPassword } from '../../core/services/password';
 import { errorMessage } from '../../core/services/error.util';
 import { ToastService } from '../../core/services/toast.service';
 import { PAGE_CSS } from '../../shared/components/page-styles';
@@ -24,8 +25,9 @@ import { EmptyStateComponent, LoadingComponent, ModalComponent, SearchInputCompo
     @if (loading()) {<dd-loading/>}
     @else if (!filtered().length) {<dd-empty icon="users" title="No team members found" text="Try a different search."/>}
     @else {
-      <div class="tbl-wrap collapse"><table class="tbl"><thead><tr><th>User</th><th>Role</th><th>Change role</th><th>Status</th><th class="num">Enabled</th></tr></thead><tbody>
-        @for (u of filtered(); track u.id) {<tr><td><strong>{{ u.fullName }}</strong>@if (u.id === me()?.id) { <span class="sub">(you)</span>}<div class="sub">{{ u.email }}</div></td>
+      <div class="tbl-wrap collapse"><table class="tbl"><thead><tr><th>User</th><th>Email</th><th>Role</th><th>Change role</th><th>Status</th><th class="num">Enabled</th></tr></thead><tbody>
+        @for (u of filtered(); track u.id) {<tr><td><strong>{{ u.fullName }}</strong>@if (u.id === me()?.id) { <span class="sub">(you)</span>}</td>
+          <td>{{ u.email }}</td>
           <td><strong>{{ labels[u.role] }}</strong></td>
           <td><select class="inp rs" [class]="'r-' + u.role" [disabled]="u.id === me()?.id" [attr.aria-label]="'Change role for ' + u.fullName" [ngModel]="u.role" (change)="changeRole(u, $event)">
             @for (r of roles; track r) {<option [value]="r">{{ labels[r] }}</option>}</select></td>
@@ -50,6 +52,11 @@ import { EmptyStateComponent, LoadingComponent, ModalComponent, SearchInputCompo
       <div class="fld"><label for="sf-rl">Role *</label><select id="sf-rl" class="inp" formControlName="role">
         @for (r of roles; track r) {<option [value]="r">{{ labels[r] }}</option>}</select>
         <span class="hint">{{ hints[f.controls.role.value] }}</span></div>
+      <div class="fld"><label for="sf-pw">Temporary password *</label>
+        <div class="pw"><input id="sf-pw" class="inp" formControlName="password" autocomplete="off" spellcheck="false" [class.bad]="bad('password')"/>
+          <button type="button" class="btn ghost" (click)="regenerate()">Generate</button></div>
+        @if (bad('password')) {<span class="err">Use at least 12 characters with upper and lower case letters, a number and a symbol.</span>}
+        <span class="hint">They must change it the first time they sign in.</span></div>
       <div class="row end"><button type="button" class="btn plain" (click)="formOpen.set(false)">Cancel</button>
         <button class="btn" [disabled]="busy()">{{ busy() ? 'Saving…' : 'Create account' }}</button></div>
     </form>
@@ -57,12 +64,13 @@ import { EmptyStateComponent, LoadingComponent, ModalComponent, SearchInputCompo
 
   <dd-modal [open]="!!created()" title="Staff member added" [width]="480" (closed)="created.set(null)">
     @if (created(); as c) {
-      <p>The account for <strong>{{ c.user.fullName }}</strong> is ready. Share these sign-in details with them. The password is shown only now.</p>
+      <p>The account for <strong>{{ c.user.fullName }}</strong> is ready. Share these sign-in details with them. They must choose a new password when they first sign in. This one is shown only now.</p>
       <dl class="cred"><dt>Email</dt><dd>{{ c.user.email }}</dd><dt>Temporary password</dt><dd><code>{{ c.temporaryPassword }}</code></dd></dl>
       <div class="row end"><button class="btn ghost" (click)="copy(c)">Copy details</button><button class="btn" (click)="created.set(null)">Done</button></div>
     }
   </dd-modal>`,
   styles: [PAGE_CSS, `.intro{margin:0 0 14px;color:var(--dd-text-muted)}.form{display:flex;flex-direction:column;gap:14px}.end{justify-content:flex-end}.hint{font-size:12px;color:var(--dd-text-muted)}
+    .pw{display:flex;gap:8px}.pw input{flex:1;min-width:0;font-family:monospace}
     .cred{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;background:var(--dd-bg);border-radius:12px;padding:14px;margin:12px 0 16px}.cred dt{font-weight:600}.cred dd{margin:0;word-break:break-all}
     .rs{width:220px;font-weight:600}.st{font-size:12px;font-weight:600;color:var(--dd-success-text)}.st.off{color:var(--dd-danger-text)}
     .sw{width:48px;height:28px;border-radius:999px;border:0;background:#d4d4da;padding:3px;position:relative;transition:background .15s}.sw span{display:block;width:22px;height:22px;border-radius:50%;background:var(--dd-surface);transition:transform .15s}
@@ -77,6 +85,7 @@ export class UsersComponent {
   f = this.fb.nonNullable.group({
     fullName: ['', [Validators.required, Validators.maxLength(150)]], email: ['', [Validators.required, Validators.email]],
     phone: [''], role: ['STAFF' as Role, Validators.required],
+    password: ['', [Validators.required, Validators.minLength(12), Validators.maxLength(72), Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).*$/)]],
   });
   users = signal<User[]>([]); q = signal(''); roleFilter = signal(''); loading = signal(true); error = signal('');
   filtered = computed(() => {
@@ -91,8 +100,9 @@ export class UsersComponent {
       error: e => { this.loading.set(false); this.error.set(errorMessage(e)); this.toast.error(errorMessage(e)); },
     });
   }
-  bad(n: 'fullName' | 'email') { const c = this.f.controls[n]; return c.invalid && (c.touched || c.dirty); }
-  openNew() { this.f.reset(); this.formOpen.set(true); }
+  bad(n: 'fullName' | 'email' | 'password') { const c = this.f.controls[n]; return c.invalid && (c.touched || c.dirty); }
+  openNew() { this.f.reset(); this.regenerate(); this.formOpen.set(true); }
+  regenerate() { this.f.controls.password.setValue(strongPassword()); }
   save() {
     if (this.f.invalid) { this.f.markAllAsTouched(); return; }
     this.busy.set(true);
