@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { Client, CreatedClient, CurrencyOverview, User } from '../../core/models/api.models';
 import { ApiService } from '../../core/services/api.service';
 import { ConfirmService } from '../../core/services/confirm.service';
@@ -11,7 +12,7 @@ import { MoneyPipe } from '../../shared/pipes/money.pipe';
 
 @Component({
   selector: 'dd-clients',
-  imports: [ReactiveFormsModule, EmptyStateComponent, LoadingComponent, ModalComponent, SearchInputComponent, MoneyPipe],
+  imports: [RouterLink, ReactiveFormsModule, EmptyStateComponent, LoadingComponent, ModalComponent, SearchInputComponent, MoneyPipe],
   template: `
   <p class="intro">Clients are the organisations that own events on Do-Dem. Add a client to create their organizer account; they sign in with the temporary password and run their own events.
     Revenue is shown in <strong>{{ base() }}</strong> and counts confirmed, paid bookings only.</p>
@@ -25,7 +26,7 @@ import { MoneyPipe } from '../../shared/pipes/money.pipe';
       <div class="tbl-wrap collapse"><table class="tbl"><caption class="sr">Clients</caption>
         <thead><tr><th>Client</th><th>Contact</th><th class="num">Events</th><th class="num">Tickets sold</th><th class="num">Revenue</th><th>Status</th><th class="num">Actions</th></tr></thead>
         <tbody>@for (c of filtered(); track c.userId) {<tr>
-          <td><strong>{{ c.companyName }}</strong><div class="sub">{{ c.country || '—' }}@if (c.website) { · {{ c.website }}}</div></td>
+          <td><a [routerLink]="['/app/admin/clients', c.userId]"><strong>{{ c.companyName }}</strong></a><div class="sub">{{ c.country || '—' }}@if (c.website) { · {{ c.website }}}</div></td>
           <td>{{ c.contactName }}<div class="sub">{{ c.email }}@if (c.phone) { · {{ c.phone }}}</div></td>
           <td class="num">{{ c.events }}<div class="sub">{{ c.upcomingEvents }} upcoming</div></td>
           <td class="num">{{ c.ticketsSold }}</td>
@@ -33,7 +34,7 @@ import { MoneyPipe } from '../../shared/pipes/money.pipe';
           <td><span class="st" [class.off]="!c.enabled">{{ c.enabled ? 'Active' : 'Disabled' }}</span></td>
           <td class="num"><button class="btn ghost" (click)="openEdit(c)" [attr.aria-label]="'Edit ' + c.companyName">Edit</button>
             <button class="btn plain" (click)="toggle(c)">{{ c.enabled ? 'Disable' : 'Enable' }}</button></td></tr>}</tbody></table></div>
-      <div class="mcards">@for (c of filtered(); track c.userId) {<div class="mcard"><div class="top"><div><strong>{{ c.companyName }}</strong><div class="sub">{{ c.contactName }} · {{ c.email }}</div></div>
+      <div class="mcards">@for (c of filtered(); track c.userId) {<div class="mcard"><div class="top"><div><a [routerLink]="['/app/admin/clients', c.userId]"><strong>{{ c.companyName }}</strong></a><div class="sub">{{ c.contactName }} · {{ c.email }}</div></div>
           <span class="st" [class.off]="!c.enabled">{{ c.enabled ? 'Active' : 'Disabled' }}</span></div>
         <div class="sub">{{ c.events }} events · {{ c.ticketsSold }} tickets · {{ c.revenue | money: base() }}</div>
         <div class="row"><button class="btn ghost" (click)="openEdit(c)">Edit</button><button class="btn plain" (click)="toggle(c)">{{ c.enabled ? 'Disable' : 'Enable' }}</button></div></div>}</div>

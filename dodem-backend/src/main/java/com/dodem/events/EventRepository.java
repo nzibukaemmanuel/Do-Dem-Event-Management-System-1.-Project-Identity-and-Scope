@@ -15,5 +15,7 @@ public interface EventRepository extends JpaRepository<Event, Long>, JpaSpecific
     @Query("select e from Event e where e.id = :id")
     Optional<Event> findByIdForUpdate(@Param("id") Long id);
 
+    List<Event> findByOrganizerIdOrderByStartAtDesc(Long organizerId);
+
     List<Event> findByStatusAndStartAtBetween(EventStatus status, Instant from, Instant to);
 }

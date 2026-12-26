@@ -5,6 +5,7 @@ import com.dodem.users.UserDtos.*;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -28,7 +29,12 @@ public class UserController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/api/admin/users")
-    public List<UserDto> all() { return service.all(); }
+    public List<UserDto> team() { return service.team(); }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/api/admin/users")
+    @ResponseStatus(HttpStatus.CREATED)
+    public CreatedStaff create(@Valid @RequestBody CreateStaffRequest r) { return service.createStaff(CurrentUser.require(), r); }
 
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/api/admin/users/{id}/role")
