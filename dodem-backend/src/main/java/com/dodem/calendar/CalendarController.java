@@ -1,5 +1,6 @@
 package com.dodem.calendar;
 
+import com.dodem.security.Allow;
 import com.dodem.events.Event;
 import com.dodem.events.EventActivity;
 import com.dodem.events.EventActivityRepository;
@@ -18,7 +19,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
-@PreAuthorize("hasAnyRole('ADMIN','ORGANIZER')")
+@PreAuthorize(Allow.EVENT_MANAGE)
 public class CalendarController {
     public record CalendarItem(String kind, Long id, Long eventId, String title, Instant startAt, Instant endAt, String status,
                                String category, String location, String timezone) {}
@@ -32,7 +33,7 @@ public class CalendarController {
                                     @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant to) {
         AuthUser u = CurrentUser.require();
         List<Event> list = events.findAll((r, q, cb) -> cb.and(cb.lessThan(r.get("startAt"), to), cb.greaterThanOrEqualTo(r.get("endAt"), from),
-            u.isAdmin() ? cb.conjunction() : cb.equal(r.get("organizer").get("id"), u.id())));
+            u.seesAllEvents() ? cb.conjunction() : cb.equal(r.get("organizer").get("id"), u.id())));
         List<CalendarItem> out = new ArrayList<>();
         for (Event e : list) out.add(new CalendarItem("EVENT", e.getId(), e.getId(), e.getTitle(), e.getStartAt(), e.getEndAt(),
             e.lifecycle(), e.getCategory().getName(), e.getLocation(), e.getTimezone()));

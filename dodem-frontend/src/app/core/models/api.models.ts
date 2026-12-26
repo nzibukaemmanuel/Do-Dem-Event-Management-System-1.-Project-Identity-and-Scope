@@ -1,4 +1,4 @@
-export type Role = 'ADMIN' | 'ORGANIZER' | 'ATTENDEE' | 'STAFF';
+export type Role = 'ADMIN' | 'ORGANIZER' | 'ATTENDEE' | 'STAFF' | 'OPERATIONS' | 'FINANCE' | 'SUPPORT' | 'CLIENT_RELATIONS' | 'MARKETING';
 
 export interface PageDto<T> { content: T[]; page: number; size: number; totalElements: number; totalPages: number; }
 
